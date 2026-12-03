@@ -2,13 +2,31 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react
 import { SettingsContext, type SettingsContextValue } from './settings-context';
 import { DEFAULT_SETTINGS, STORAGE_KEYS } from '../config/constants';
 import { readStorage, writeStorage } from '../lib/storage';
-import type { AppSettings } from '../types/settings';
+import type { AppSettings, CompanyProfile } from '../types/settings';
+
+const LEGACY_NAMES = new Set(['QuotePro (Pvt) Ltd', 'My Company (Pvt) Ltd']);
+const LEGACY_ADDRESSES = new Set(['No. 42, Galle Road\nColombo 03', 'No. 42, Galle Road, Colombo 03']);
+const LEGACY_PHONES = new Set(['+94 11 234 5678']);
+const LEGACY_EMAILS = new Set(['hello@quotepro.lk']);
+
+function normalizeCompany(saved?: Partial<CompanyProfile>): CompanyProfile {
+  const merged = { ...DEFAULT_SETTINGS.company, ...saved };
+  return {
+    ...merged,
+    name: merged.name && !LEGACY_NAMES.has(merged.name) ? merged.name : DEFAULT_SETTINGS.company.name,
+    logo: merged.logo || DEFAULT_SETTINGS.company.logo,
+    address: merged.address && !LEGACY_ADDRESSES.has(merged.address) ? merged.address : DEFAULT_SETTINGS.company.address,
+    phone: merged.phone && !LEGACY_PHONES.has(merged.phone) ? merged.phone : DEFAULT_SETTINGS.company.phone,
+    email: merged.email && !LEGACY_EMAILS.has(merged.email) ? merged.email : DEFAULT_SETTINGS.company.email,
+    businessHours: merged.businessHours || DEFAULT_SETTINGS.company.businessHours,
+  };
+}
 
 /** Merges saved settings over the defaults so new fields added later still get values. */
 function loadSettings(): AppSettings {
   const saved = readStorage<Partial<AppSettings>>(STORAGE_KEYS.settings, {});
   return {
-    company: { ...DEFAULT_SETTINGS.company, ...saved.company },
+    company: normalizeCompany(saved.company),
     tax: { ...DEFAULT_SETTINGS.tax, ...saved.tax },
     quotation: { ...DEFAULT_SETTINGS.quotation, ...saved.quotation },
   };

@@ -17,8 +17,8 @@ const variants: Record<ButtonVariant, string> = {
     'bg-slate-900 text-white hover:bg-slate-800 shadow-sm ' +
     'dark:bg-white dark:text-slate-900 dark:hover:bg-zinc-200',
   outline:
-    'border border-slate-200 bg-white/70 text-slate-700 shadow-sm backdrop-blur hover:bg-slate-50 hover:border-slate-300 ' +
-    'dark:border-zinc-700 dark:bg-zinc-900/60 dark:text-zinc-200 dark:hover:bg-zinc-800',
+    'border border-slate-200 bg-white/95 text-slate-800 shadow-sm backdrop-blur hover:bg-white hover:border-slate-300 ' +
+    'dark:border-zinc-700 dark:bg-zinc-900/80 dark:text-zinc-200 dark:hover:bg-zinc-800',
   ghost:
     'text-slate-600 hover:bg-slate-100 hover:text-slate-900 ' +
     'dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100',

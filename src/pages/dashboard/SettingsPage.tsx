@@ -14,7 +14,7 @@ import { useAppData } from '../../hooks/useAppData';
 import { useAuth } from '../../hooks/useAuth';
 import { calculateQuotationTotals } from '../../utils/calculations';
 import { formatCurrency, toNumber } from '../../utils/formatters';
-import { TAX_RATES } from '../../config/constants';
+import { BRAND, DEFAULT_SETTINGS, TAX_RATES } from '../../config/constants';
 import { cn } from '../../lib/cn';
 import type { CompanyProfile, QuotationDefaults } from '../../types/settings';
 import type { TaxConfig } from '../../types/quotation';
@@ -91,36 +91,49 @@ function CompanyTab() {
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    updateSettings({ company: { ...form, name: form.name.trim() || settings.company.name } });
+    updateSettings({
+      company: {
+        ...form,
+        name: form.name.trim() || BRAND.name,
+        logo: form.logo || BRAND.logo,
+      },
+    });
     flash();
   };
+
+  const previewLogo = form.logo || BRAND.logo;
 
   return (
     <form onSubmit={submit} className="space-y-6">
       <CardHeader title="Company Profile" description="Shown on the header of every quotation you print or send." />
 
       <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
-        <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-dashed border-slate-300 bg-white dark:border-zinc-700 dark:bg-zinc-900">
-          {form.logo ? (
-            <img src={form.logo} alt="Company logo" className="h-full w-full object-contain p-2" />
-          ) : (
-            <ImagePlus size={28} className="text-slate-300 dark:text-zinc-600" aria-hidden />
-          )}
+        <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-zinc-700 dark:bg-zinc-900">
+          <img
+            src={previewLogo}
+            alt="Company logo"
+            onError={(e) => {
+              if (!e.currentTarget.src.endsWith(BRAND.logo)) {
+                e.currentTarget.src = BRAND.logo;
+              }
+            }}
+            className="h-full w-full object-contain p-2"
+          />
         </div>
         <div>
           <div className="flex flex-wrap gap-2">
             <Button variant="outline" size="sm" leftIcon={<ImagePlus size={15} />} onClick={() => fileRef.current?.click()}>
-              {form.logo ? 'Change logo' : 'Upload logo'}
+              {form.logo && form.logo !== BRAND.logo ? 'Change logo' : 'Upload custom logo'}
             </Button>
-            {form.logo && (
-              <Button variant="ghost" size="sm" leftIcon={<Trash2 size={15} />} onClick={() => setForm((p) => ({ ...p, logo: null }))}>
-                Remove
+            {form.logo && form.logo !== BRAND.logo && (
+              <Button variant="ghost" size="sm" leftIcon={<Trash2 size={15} />} onClick={() => setForm((p) => ({ ...p, logo: BRAND.logo }))}>
+                Reset to default
               </Button>
             )}
           </div>
           <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/svg+xml,image/webp" className="sr-only" onChange={handleLogo} aria-label="Upload company logo" />
           <p className={cn('mt-2 text-xs', logoError ? 'text-rose-600 dark:text-rose-400' : 'text-slate-500 dark:text-zinc-400')}>
-            {logoError || 'PNG, JPG, SVG or WebP, up to 500 KB. A wide logo on a transparent background looks best.'}
+            {logoError || 'PNG, JPG, SVG or WebP, up to 500 KB. Defaults to the official LC Security logo.'}
           </p>
         </div>
       </div>
@@ -128,9 +141,10 @@ function CompanyTab() {
       <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
         <InputField label="Company name" required icon={<Building size={16} />} value={form.name} onChange={set('name')} containerClassName="md:col-span-2" />
         <TextAreaField label="Address" rows={3} value={form.address} onChange={set('address')} containerClassName="md:col-span-2" />
-        <InputField label="Phone" type="tel" icon={<Phone size={16} />} placeholder="+94 11 234 5678" value={form.phone} onChange={set('phone')} />
-        <InputField label="Email" type="email" icon={<Mail size={16} />} value={form.email} onChange={set('email')} />
-        <InputField label="Website" type="url" icon={<Globe size={16} />} value={form.website} onChange={set('website')} containerClassName="md:col-span-2" />
+        <InputField label="Phone" type="tel" icon={<Phone size={16} />} placeholder={BRAND.phone} value={form.phone} onChange={set('phone')} />
+        <InputField label="Email" type="email" icon={<Mail size={16} />} placeholder={BRAND.email} value={form.email} onChange={set('email')} />
+        <InputField label="Business hours" placeholder={BRAND.businessHours} value={form.businessHours ?? ''} onChange={set('businessHours')} />
+        <InputField label="Website" type="url" icon={<Globe size={16} />} value={form.website} onChange={set('website')} />
         <InputField label="TIN (Taxpayer Identification No.)" icon={<Hash size={16} />} placeholder="e.g. 123456789" value={form.tin} onChange={set('tin')} />
         <InputField label="VAT Registration No." icon={<Hash size={16} />} placeholder="e.g. 123456789-7000" value={form.vatRegNo} onChange={set('vatRegNo')} hint="Required on tax invoices if you're VAT registered." />
       </div>
@@ -247,6 +261,8 @@ function QuotationTab() {
       quotation: {
         prefix: form.prefix.trim().toUpperCase() || 'QT',
         validityDays: days >= 1 && days <= 365 ? days : settings.quotation.validityDays,
+        defaultWarranty: form.defaultWarranty ?? DEFAULT_SETTINGS.quotation.defaultWarranty,
+        paymentDetails: form.paymentDetails ?? DEFAULT_SETTINGS.quotation.paymentDetails,
         notes: form.notes,
       },
     });
@@ -274,6 +290,19 @@ function QuotationTab() {
           className="no-spinner"
           value={String(form.validityDays)}
           onChange={(e) => setForm((f) => ({ ...f, validityDays: e.target.value === '' ? 0 : Number(e.target.value) }))}
+        />
+        <InputField
+          label="Default warranty period"
+          value={form.defaultWarranty ?? ''}
+          onChange={(e) => setForm((f) => ({ ...f, defaultWarranty: e.target.value }))}
+          containerClassName="sm:col-span-2"
+        />
+        <TextAreaField
+          label="Default payment details"
+          rows={3}
+          value={form.paymentDetails ?? ''}
+          onChange={(e) => setForm((f) => ({ ...f, paymentDetails: e.target.value }))}
+          containerClassName="sm:col-span-2"
         />
         <TextAreaField
           label="Default terms & notes"
@@ -441,31 +470,39 @@ export default function SettingsPage() {
     <div className="space-y-6">
       <PageHeader title="Settings" description="Company details, taxes and preferences." />
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[15rem_minmax(0,1fr)]">
-        <div role="tablist" aria-label="Settings sections" aria-orientation="vertical" className="custom-scrollbar flex gap-1 overflow-x-auto lg:flex-col">
-          {TABS.map(({ id, label, icon: Icon }) => (
-            <button
-              key={id}
-              type="button"
-              role="tab"
-              id={`tab-${id}`}
-              aria-selected={tab === id}
-              aria-controls={`panel-${id}`}
-              onClick={() => setTab(id)}
-              className={cn(
-                'flex shrink-0 items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-medium transition',
-                tab === id
-                  ? 'bg-white text-brand-700 shadow-sm ring-1 ring-slate-200/70 dark:bg-zinc-900 dark:text-brand-300 dark:ring-zinc-800'
-                  : 'text-slate-600 hover:bg-white/60 hover:text-slate-900 dark:text-zinc-400 dark:hover:bg-zinc-900/60 dark:hover:text-zinc-100',
-              )}
-            >
-              <Icon size={18} aria-hidden />
-              {label}
-            </button>
-          ))}
+      <div className="space-y-6">
+        <div
+          role="tablist"
+          aria-label="Settings sections"
+          aria-orientation="horizontal"
+          className="custom-scrollbar flex flex-nowrap gap-1.5 overflow-x-auto rounded-2xl border border-slate-200/80 bg-white/95 p-1.5 shadow-sm backdrop-blur-md dark:border-slate-700/60 dark:bg-slate-900/90"
+        >
+          {TABS.map(({ id, label, icon: Icon }) => {
+            const active = tab === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                id={`tab-${id}`}
+                aria-selected={active}
+                aria-controls={`panel-${id}`}
+                onClick={() => setTab(id)}
+                className={cn(
+                  'flex shrink-0 items-center gap-2.5 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all',
+                  active
+                    ? 'bg-[#0F294A] text-white shadow-sm'
+                    : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white',
+                )}
+              >
+                <Icon size={17} className={active ? 'text-accent-400' : 'text-slate-500 dark:text-slate-400'} aria-hidden />
+                {label}
+              </button>
+            );
+          })}
         </div>
 
-        <Card role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`} className="md:p-8">
+        <Card role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`} className="w-full md:p-8">
           {tab === 'company' && <CompanyTab />}
           {tab === 'tax' && <TaxTab />}
           {tab === 'quotation' && <QuotationTab />}

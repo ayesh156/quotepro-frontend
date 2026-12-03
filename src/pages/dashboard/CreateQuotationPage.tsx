@@ -236,17 +236,17 @@ export default function CreateQuotationPage() {
         <div>
           <Link
             to={existing ? `/quotations/${existing.id}` : '/quotations'}
-            className="mb-2 inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-zinc-100"
+            className="mb-2 inline-flex items-center gap-1.5 text-sm font-medium text-slate-200 drop-shadow-sm hover:text-white"
           >
             <ArrowLeft size={16} aria-hidden /> Back
           </Link>
           <div className="flex flex-wrap items-center gap-3">
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900 md:text-3xl dark:text-white">
+            <h1 className="text-2xl font-bold tracking-tight text-white drop-shadow-sm md:text-3xl">
               {isEdit ? `Edit ${existing?.quoteNumber}` : 'Create Quotation'}
             </h1>
             {existing && <StatusBadge status={existing.status} />}
           </div>
-          <p className="mt-1 text-sm text-slate-500 md:text-base dark:text-zinc-400">
+          <p className="mt-1 text-sm text-slate-200 drop-shadow-sm md:text-base">
             {isEdit ? 'Update the details below. Totals are recalculated automatically.' : 'Add the client and items. VAT and SSCL are calculated as you type.'}
           </p>
         </div>
