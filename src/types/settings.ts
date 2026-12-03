@@ -2,7 +2,7 @@ import type { TaxConfig } from './quotation';
 
 export interface CompanyProfile {
   name: string;
-  /** Logo as a data URL (stored locally until a backend exists). */
+  /** Logo URL or data URL. */
   logo: string | null;
   address: string;
   phone: string;
@@ -12,11 +12,14 @@ export interface CompanyProfile {
   tin: string;
   /** VAT registration number. */
   vatRegNo: string;
+  businessHours?: string;
 }
 
 export interface QuotationDefaults {
   prefix: string;
   validityDays: number;
+  defaultWarranty?: string;
+  paymentDetails?: string;
   notes: string;
 }
 

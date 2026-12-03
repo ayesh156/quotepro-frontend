@@ -36,6 +36,7 @@ export type ClientInput = Omit<Client, 'id' | 'createdAt'>;
 export interface QuotationItem {
   id: string;
   description: string;
+  warranty?: string;
   quantity: number;
   unitPrice: number;
   /** Optional link to a product photo, shown as a small picture on the quotation. */
@@ -76,6 +77,7 @@ export interface Quotation {
   clientId: string;
   /** Copy of the client's details when the quote was saved, so later edits to the client don't change issued documents. */
   client: ClientInput;
+  installationSite?: string;
   issueDate: string;
   validUntil: string;
   validityDays: number;

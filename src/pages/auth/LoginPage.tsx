@@ -1,11 +1,11 @@
 import { useState, type FormEvent } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
-import { CircleAlert, Eye, EyeOff, FilePenLine, Lock, LogIn, Mail, ShieldCheck } from 'lucide-react';
+import { CircleAlert, Eye, EyeOff, Lock, LogIn, Mail, ShieldCheck } from 'lucide-react';
 import { Button } from '../../components/ui/Button';
 import { InputField } from '../../components/ui/InputField';
 import { ThemeToggle } from '../../components/ui/ThemeToggle';
 import { useAuth } from '../../hooks/useAuth';
-import { DEFAULT_ADMIN } from '../../config/constants';
+import { BRAND, DEFAULT_ADMIN } from '../../config/constants';
 
 /** Admin sign-in page at /login. */
 export default function LoginPage() {
@@ -52,11 +52,16 @@ export default function LoginPage() {
         <div className="absolute -right-24 -top-24 h-96 w-96 rounded-full bg-white/10 blur-3xl" aria-hidden />
         <div className="absolute -bottom-32 -left-16 h-96 w-96 rounded-full bg-accent-400/30 blur-3xl" aria-hidden />
 
-        <div className="relative flex items-center gap-3 text-xl font-bold">
-          <span className="rounded-xl bg-white/15 p-2.5 ring-1 ring-white/25 backdrop-blur">
-            <FilePenLine className="h-6 w-6" aria-hidden />
-          </span>
-          QuotePro
+        <div className="relative flex items-center gap-3 text-lg font-bold">
+          <img
+            src={BRAND.logo}
+            alt={BRAND.name}
+            className="h-11 w-11 rounded-xl bg-white object-contain p-1 shadow-md ring-1 ring-white/25"
+          />
+          <div>
+            <span className="block tracking-wide">{BRAND.headerTitle}</span>
+            <span className="block text-xs font-normal text-brand-100">{BRAND.address}</span>
+          </div>
         </div>
 
         <div className="relative space-y-6">
@@ -72,7 +77,7 @@ export default function LoginPage() {
           </ul>
         </div>
 
-        <p className="relative text-sm text-brand-200">© {new Date().getFullYear()} QuotePro · Made for Sri Lankan businesses</p>
+        <p className="relative text-sm text-brand-200">© {new Date().getFullYear()} {BRAND.name} · {BRAND.phone}</p>
       </aside>
 
       {/* Sign-in form */}
@@ -82,11 +87,13 @@ export default function LoginPage() {
         </div>
 
         <div className="w-full max-w-md">
-          <div className="mb-8 flex items-center gap-3 text-xl font-bold text-slate-900 lg:hidden dark:text-white">
-            <span className="rounded-xl bg-gradient-to-br from-brand-600 to-accent-600 p-2 shadow-lg shadow-brand-600/25">
-              <FilePenLine className="h-5 w-5 text-white" aria-hidden />
-            </span>
-            QuotePro
+          <div className="mb-8 flex items-center gap-3 text-lg font-bold text-slate-900 lg:hidden dark:text-white">
+            <img
+              src={BRAND.logo}
+              alt={BRAND.name}
+              className="h-10 w-10 rounded-xl bg-white object-contain p-0.5 shadow-md ring-1 ring-slate-200"
+            />
+            <span>{BRAND.name}</span>
           </div>
 
           <div className="glass-strong rounded-3xl p-6 sm:p-8">

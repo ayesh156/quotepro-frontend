@@ -28,6 +28,7 @@ import type { ClientInput, DiscountType, Quotation, QuotationStatus, TaxConfig }
 interface ItemRow {
   id: string;
   description: string;
+  warranty: string;
   quantity: string;
   unitPrice: string;
   imageUrl: string;
@@ -35,6 +36,7 @@ interface ItemRow {
 
 interface FormState {
   clientId: string;
+  installationSite: string;
   issueDate: string;
   validityDays: string;
   items: ItemRow[];
@@ -53,14 +55,29 @@ interface FormErrors {
   discount?: string;
 }
 
-const newRow = (): ItemRow => ({ id: createId(), description: '', quantity: '1', unitPrice: '', imageUrl: '' });
+const newRow = (defaultWarranty = '1 Year'): ItemRow => ({
+  id: createId(),
+  description: '',
+  warranty: defaultWarranty,
+  quantity: '1',
+  unitPrice: '',
+  imageUrl: '',
+});
 
 function fromQuotation(q: Quotation): FormState {
   return {
     clientId: q.clientId,
+    installationSite: q.installationSite ?? '',
     issueDate: q.issueDate,
     validityDays: String(q.validityDays),
-    items: q.items.map((i) => ({ id: i.id, description: i.description, quantity: String(i.quantity), unitPrice: String(i.unitPrice), imageUrl: i.imageUrl ?? '' })),
+    items: q.items.map((i) => ({
+      id: i.id,
+      description: i.description,
+      warranty: i.warranty ?? '1 Year',
+      quantity: String(i.quantity),
+      unitPrice: String(i.unitPrice),
+      imageUrl: i.imageUrl ?? '',
+    })),
     discountType: q.discountType,
     discountValue: q.discountValue ? String(q.discountValue) : '',
     tax: { ...q.tax },
@@ -112,9 +129,10 @@ export default function CreateQuotationPage() {
       : {
           // "New quotation" from a client card preselects that client.
           clientId: clients.some((c) => c.id === searchParams.get('client')) ? (searchParams.get('client') as string) : '',
+          installationSite: '',
           issueDate: todayISO(),
           validityDays: String(settings.quotation.validityDays),
-          items: [newRow()],
+          items: [newRow(settings.quotation.defaultWarranty ?? '1 Year')],
           discountType: 'percentage',
           discountValue: '',
           tax: { ...settings.tax },
@@ -144,7 +162,7 @@ export default function CreateQuotationPage() {
     update({ items: form.items.map((item) => (item.id === rowId ? { ...item, [field]: value } : item)) });
   };
 
-  const addItem = () => update({ items: [...form.items, newRow()] });
+  const addItem = () => update({ items: [...form.items, newRow(settings.quotation.defaultWarranty ?? '1 Year')] });
   const removeItem = (rowId: string) => {
     if (form.items.length > 1) update({ items: form.items.filter((item) => item.id !== rowId) });
   };
@@ -169,12 +187,14 @@ export default function CreateQuotationPage() {
       status,
       clientId: selectedClient.id,
       client: clientSnapshot,
+      installationSite: form.installationSite.trim(),
       issueDate: form.issueDate,
       validityDays: Math.round(toNumber(form.validityDays)),
       validUntil,
       items: form.items.map((item) => ({
         id: item.id,
         description: item.description.trim(),
+        warranty: item.warranty.trim() || '1 Year',
         quantity: toNumber(item.quantity),
         unitPrice: toNumber(item.unitPrice),
         ...(item.imageUrl.trim() ? { imageUrl: item.imageUrl.trim() } : {}),
@@ -353,6 +373,12 @@ export default function CreateQuotationPage() {
                   <span className="text-slate-600 dark:text-zinc-300">Valid until</span>
                   <span className="font-semibold text-brand-700 dark:text-brand-300">{formatDate(validUntil)}</span>
                 </div>
+                <InputField
+                  label="Installation Site Location"
+                  placeholder="Leave blank to use client billing address"
+                  value={form.installationSite}
+                  onChange={(e) => update({ installationSite: e.target.value })}
+                />
               </section>
             </div>
           </Card>
@@ -367,9 +393,10 @@ export default function CreateQuotationPage() {
             </div>
 
             {/* Column headings (desktop) */}
-            <div className="hidden grid-cols-[2rem_minmax(0,1fr)_6.5rem_9.5rem_9rem_2.5rem] gap-3 border-b border-slate-200/70 bg-slate-50/60 px-6 py-3 text-xs font-medium uppercase tracking-wide text-slate-500 md:grid dark:border-zinc-800/70 dark:bg-zinc-900/40 dark:text-zinc-400">
+            <div className="hidden grid-cols-[2rem_minmax(0,1fr)_8rem_5.5rem_8.5rem_8rem_2.5rem] gap-3 border-b border-slate-200/70 bg-slate-50/60 px-6 py-3 text-xs font-medium uppercase tracking-wide text-slate-500 md:grid dark:border-zinc-800/70 dark:bg-zinc-900/40 dark:text-zinc-400">
               <span>#</span>
               <span>Description</span>
+              <span>Warranty</span>
               <span>Qty</span>
               <span>Unit price</span>
               <span className="text-right">Line total</span>
@@ -382,7 +409,7 @@ export default function CreateQuotationPage() {
                 return (
                   <li
                     key={item.id}
-                    className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-end gap-3 px-5 py-4 md:grid-cols-[1.5rem_minmax(0,1fr)_5rem_8.5rem_8rem_2.25rem] md:items-start md:px-6"
+                    className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-end gap-3 px-5 py-4 md:grid-cols-[1.5rem_minmax(0,1fr)_8rem_5rem_8.5rem_8rem_2.25rem] md:items-start md:px-6"
                   >
                     <span className="hidden pt-2.5 text-sm font-medium text-slate-400 md:block">{index + 1}</span>
                     <div className="col-span-3 flex items-start gap-2 md:col-span-1">
@@ -395,7 +422,7 @@ export default function CreateQuotationPage() {
                       </div>
                       <InputField
                         aria-label={`Item ${index + 1} description`}
-                        placeholder="e.g. Website design and development"
+                        placeholder="e.g. 4MP IP Dome Camera + 30m Cable"
                         value={item.description}
                         onChange={(ev) => updateItem(item.id, 'description', ev.target.value)}
                         error={e.description}
@@ -403,6 +430,14 @@ export default function CreateQuotationPage() {
                         labelClassName="md:sr-only"
                       />
                     </div>
+                    <InputField
+                      aria-label={`Item ${index + 1} warranty`}
+                      placeholder="1 Year"
+                      value={item.warranty}
+                      onChange={(ev) => updateItem(item.id, 'warranty', ev.target.value)}
+                      label="Warranty"
+                      labelClassName="md:sr-only"
+                    />
                     <InputField
                       aria-label={`Item ${index + 1} quantity`}
                       type="number"

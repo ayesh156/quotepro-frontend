@@ -5,81 +5,72 @@
 @tailwind components;
 @tailwind utilities;
 
-/*
- * On Tailwind v4 (@tailwindcss/vite), replace the three lines above with:
- *
- *   @import "tailwindcss";
- *   @config "../tailwind.config.js";
- *   @custom-variant dark (&:where(.dark, .dark *));
- *
- * Everything below works unchanged on both versions.
- */
-
 /* ------------------------------------------------------------------ */
-/* Design tokens — colours stored as RGB channels so alpha works      */
+/* Design tokens — LC Security - CCTV & Solutions                      */
+/* Deep Navy Blue (#0F294A / #1E3A8A) & Crimson Red (#C81E1E / #DC2626)*/
 /* ------------------------------------------------------------------ */
 :root {
   color-scheme: light;
 
-  /* Brand — indigo */
-  --brand-50: 238 242 255;
-  --brand-100: 224 231 255;
-  --brand-200: 199 210 254;
-  --brand-300: 165 180 252;
-  --brand-400: 129 140 248;
-  --brand-500: 99 102 241;
-  --brand-600: 79 70 229;
-  --brand-700: 67 56 202;
-  --brand-800: 55 48 163;
-  --brand-900: 49 46 129;
-  --brand-950: 30 27 75;
+  /* Brand — Deep Navy Blue */
+  --brand-50: 239 246 255;
+  --brand-100: 219 234 254;
+  --brand-200: 191 219 254;
+  --brand-300: 147 197 253;
+  --brand-400: 96 165 250;
+  --brand-500: 37 99 235;
+  --brand-600: 30 58 138;   /* #1E3A8A */
+  --brand-700: 23 47 110;
+  --brand-800: 15 41 74;    /* #0F294A */
+  --brand-900: 11 30 56;
+  --brand-950: 7 20 38;
 
-  /* Accent — violet */
-  --accent-50: 245 243 255;
-  --accent-100: 237 233 254;
-  --accent-200: 221 214 254;
-  --accent-300: 196 181 253;
-  --accent-400: 167 139 250;
-  --accent-500: 139 92 246;
-  --accent-600: 124 58 237;
-  --accent-700: 109 40 217;
-  --accent-800: 91 33 182;
-  --accent-900: 76 29 149;
-  --accent-950: 46 16 101;
+  /* Accent — Crimson Red */
+  --accent-50: 254 242 242;
+  --accent-100: 254 226 226;
+  --accent-200: 254 202 202;
+  --accent-300: 252 165 165;
+  --accent-400: 248 113 113;
+  --accent-500: 239 68 68;
+  --accent-600: 220 38 38;  /* #DC2626 */
+  --accent-700: 200 30 30;  /* #C81E1E */
+  --accent-800: 153 27 27;
+  --accent-900: 127 29 29;
+  --accent-950: 69 10 10;
 
   --page-bg: 248 250 252;   /* slate-50 */
   --page-fg: 15 23 42;      /* slate-900 */
-  --muted-fg: 100 116 139;  /* slate-500 */
+  --muted-fg: 71 85 105;    /* slate-600 for WCAG AA contrast on frosted glass */
 
-  /* Glassmorphism */
-  --glass-bg: rgb(255 255 255 / 0.65);
-  --glass-bg-strong: rgb(255 255 255 / 0.9);
-  --glass-border: rgb(226 232 240 / 0.8);
-  --glass-highlight: rgb(255 255 255 / 0.7);
-  --glass-blur: 20px;
-  --glass-shadow: 0 8px 30px rgb(15 23 42 / 0.05);
-  --glass-shadow-lg: 0 20px 60px -15px rgb(15 23 42 / 0.25);
+  /* Elevated frosted glassmorphism over workspace background */
+  --glass-bg: rgb(255 255 255 / 0.9);
+  --glass-bg-strong: rgb(255 255 255 / 0.96);
+  --glass-border: rgb(226 232 240 / 0.85);
+  --glass-highlight: rgb(255 255 255 / 0.75);
+  --glass-blur: 16px;
+  --glass-shadow: 0 10px 30px rgb(15 23 42 / 0.12);
+  --glass-shadow-lg: 0 24px 60px -15px rgb(15 23 42 / 0.28);
 
-  --blob-1: rgb(99 102 241 / 0.08);
-  --blob-2: rgb(139 92 246 / 0.07);
+  --blob-1: rgb(30 58 138 / 0.1);
+  --blob-2: rgb(220 38 38 / 0.08);
 }
 
 .dark {
   color-scheme: dark;
 
-  --page-bg: 9 9 11;        /* zinc-950 */
-  --page-fg: 244 244 245;   /* zinc-100 */
-  --muted-fg: 161 161 170;  /* zinc-400 */
+  --page-bg: 9 13 22;
+  --page-fg: 244 244 245;
+  --muted-fg: 161 161 170;
 
-  --glass-bg: rgb(24 24 27 / 0.6);
-  --glass-bg-strong: rgb(24 24 27 / 0.92);
-  --glass-border: rgb(63 63 70 / 0.5);
-  --glass-highlight: rgb(255 255 255 / 0.04);
-  --glass-shadow: 0 8px 30px rgb(0 0 0 / 0.3);
-  --glass-shadow-lg: 0 20px 60px -15px rgb(0 0 0 / 0.7);
+  --glass-bg: rgb(15 23 42 / 0.86);
+  --glass-bg-strong: rgb(15 23 42 / 0.95);
+  --glass-border: rgb(51 65 85 / 0.65);
+  --glass-highlight: rgb(255 255 255 / 0.06);
+  --glass-shadow: 0 10px 30px rgb(0 0 0 / 0.42);
+  --glass-shadow-lg: 0 24px 60px -15px rgb(0 0 0 / 0.75);
 
-  --blob-1: rgb(99 102 241 / 0.14);
-  --blob-2: rgb(139 92 246 / 0.12);
+  --blob-1: rgb(30 58 138 / 0.16);
+  --blob-2: rgb(220 38 38 / 0.12);
 }
 
 html,
@@ -122,24 +113,41 @@ select option {
     background-color: var(--glass-bg);
     border: 1px solid var(--glass-border);
     box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-highlight);
-    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%);
-    backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(150%);
+    backdrop-filter: blur(var(--glass-blur)) saturate(150%);
   }
 
   .glass-strong {
     background-color: var(--glass-bg-strong);
     border: 1px solid var(--glass-border);
     box-shadow: var(--glass-shadow-lg), inset 0 1px 0 var(--glass-highlight);
-    -webkit-backdrop-filter: blur(30px) saturate(160%);
-    backdrop-filter: blur(30px) saturate(160%);
+    -webkit-backdrop-filter: blur(24px) saturate(150%);
+    backdrop-filter: blur(24px) saturate(150%);
   }
 
-  /* Soft colour blobs behind the glass panels */
+  /* Soft colour blobs behind login/auth panels */
   .bg-blobs {
     background-image:
       radial-gradient(40rem 40rem at 15% -10%, var(--blob-1), transparent 60%),
       radial-gradient(35rem 35rem at 100% 80%, var(--blob-2), transparent 60%);
     background-attachment: fixed;
+  }
+
+  /* Main application workspace background — isolated from navbar/sidebar */
+  .workspace-bg {
+    position: relative;
+    background-image:
+      linear-gradient(to bottom, rgb(15 41 74 / 0.42), rgb(15 23 42 / 0.56)),
+      url('/bg-image.jpg');
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+  }
+
+  .dark .workspace-bg {
+    background-image:
+      linear-gradient(to bottom, rgb(7 15 30 / 0.72), rgb(9 13 22 / 0.84)),
+      url('/bg-image.jpg');
   }
 
   /* Thin, theme-aware scrollbar */
@@ -179,7 +187,7 @@ select option {
 }
 
 /* ------------------------------------------------------------------ */
-/* Accessibility & print                                               */
+/* Accessibility & A4 Print Optimization                               */
 /* ------------------------------------------------------------------ */
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -192,23 +200,53 @@ select option {
 }
 
 @page {
-  size: A4;
-  margin: 12mm;
+  size: A4 portrait;
+  margin: 0;
 }
 
 @media print {
   html,
-  body {
-    background: #fff !important;
-    color: #000 !important;
-  }
-
-  .bg-blobs {
+  body,
+  #root,
+  main,
+  .app-shell,
+  .bg-blobs,
+  .workspace-bg,
+  .dark .workspace-bg {
+    background: #ffffff !important;
+    background-color: #ffffff !important;
     background-image: none !important;
+    color: #0f172a !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    min-height: auto !important;
+    overflow: visible !important;
+    display: block !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
   }
 
-  /* Keep line-item rows from splitting across pages */
-  tr {
+  .no-print {
+    display: none !important;
+  }
+
+  .quotation-sheet {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 10mm 12mm !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* Keep line-item rows and signature blocks from splitting across pages */
+  tr,
+  .print-avoid-break {
     break-inside: avoid;
+    page-break-inside: avoid;
   }
 }
