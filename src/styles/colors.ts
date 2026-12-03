@@ -61,4 +61,10 @@ export const statusStyles: Record<StatusKey, StatusStyle> = {
     dot: 'bg-rose-500',
     bar: 'bg-rose-500',
   },
+  cancelled: {
+    label: 'Cancelled',
+    badge: 'bg-zinc-100 text-zinc-600 ring-zinc-200 dark:bg-zinc-800/70 dark:text-zinc-400 dark:ring-zinc-700',
+    dot: 'bg-zinc-400',
+    bar: 'bg-zinc-400',
+  },
 };

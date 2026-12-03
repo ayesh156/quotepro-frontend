@@ -3,7 +3,8 @@ import type { AppSettings } from '../types/settings';
 
 export interface SettingsContextValue {
   settings: AppSettings;
-  updateSettings: (patch: Partial<AppSettings>) => void;
+  updateSettings: (patch: Partial<AppSettings>) => Promise<void>;
+  refreshSettings: () => Promise<void>;
   resetSettings: () => void;
 }
 

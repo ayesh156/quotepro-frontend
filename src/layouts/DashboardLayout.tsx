@@ -1,9 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { ChevronDown, ChevronRight, KeyRound, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Plus, Settings, TriangleAlert, X } from 'lucide-react';
+import { ChevronDown, ChevronRight, KeyRound, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Settings, TriangleAlert, X } from 'lucide-react';
 import { NavItem } from '../components/navigation/NavItem';
 import { ThemeToggle } from '../components/ui/ThemeToggle';
-import { buttonVariants } from '../components/ui/button-variants';
 import { MAIN_NAV, ROUTE_LABELS, SECONDARY_NAV, type NavEntry } from '../config/navigation';
 import { BRAND, STORAGE_KEYS } from '../config/constants';
 import { useAppData } from '../hooks/useAppData';
@@ -305,12 +304,6 @@ export default function DashboardLayout() {
           </div>
 
           <div className="flex shrink-0 items-center gap-2 md:gap-3">
-            {!['/', '/quotations', '/quotations/new'].includes(location.pathname) && (
-              <Link to="/quotations/new" className={buttonVariants({ size: 'sm', className: 'hidden h-9 lg:inline-flex' })}>
-                <Plus size={16} aria-hidden />
-                New Quotation
-              </Link>
-            )}
             <ThemeToggle />
             <div className="mx-1 hidden h-6 w-px bg-slate-200 sm:block dark:bg-white/15" aria-hidden />
             <ProfileMenu companyName={companyName} logo={settings.company.logo ?? BRAND.logo} />

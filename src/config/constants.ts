@@ -8,6 +8,7 @@ export const STORAGE_KEYS = {
   sidebarCollapsed: 'quotepro:sidebar-collapsed',
   credentials: 'quotepro:admin-credentials',
   session: 'quotepro:session',
+  token: 'quotepro:token',
 } as const;
 
 /**
@@ -28,7 +29,9 @@ export const BRAND = {
   favicon: '/favicon.ico',
   bgImage: '/bg-image.jpg',
   address: 'Seenipella, Mulatiyana, Sri Lanka, 81071',
-  phone: '+94 71 240 5168',
+  phone: '+94 71 250 0068',
+  secondaryPhone: '+94 71 240 5168',
+  combinedPhone: '+94 71 250 0068 / +94 71 240 5168',
   email: 'chathurangalasantha819@gmail.com',
   businessHours: 'Always open',
 } as const;
@@ -45,6 +48,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
     logo: BRAND.logo,
     address: BRAND.address,
     phone: BRAND.phone,
+    secondaryPhone: BRAND.secondaryPhone,
     email: BRAND.email,
     website: '',
     tin: '',

@@ -1,18 +1,10 @@
-import { useCallback, useMemo, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { AuthContext, type AdminUser, type AuthContextValue, type LoginResult } from './auth-context';
 import { DEFAULT_ADMIN, STORAGE_KEYS } from '../config/constants';
+import { apiFetch, ApiError, getAuthToken, setAuthToken } from '../lib/api';
 import { readStorage, writeStorage } from '../lib/storage';
 import { sha256Hex } from '../lib/hash';
 import { createId } from '../lib/id';
-
-/**
- * ⚠️ FRONTEND-ONLY LOGIN — for development and demos.
- *
- * Anyone can read browser code and localStorage, so this keeps casual users out
- * but is NOT real security. When you add a backend, replace `login`,
- * `changePassword` and `logout` with API calls (e.g. POST /api/auth/login that
- * sets an httpOnly cookie) and check the password on the server.
- */
 
 interface StoredCredentials {
   email: string;
@@ -48,14 +40,13 @@ function saveSession(session: Session | null, remember = false) {
     localStorage.removeItem(STORAGE_KEYS.session);
     if (session) (remember ? localStorage : sessionStorage).setItem(STORAGE_KEYS.session, JSON.stringify(session));
   } catch {
-    // Storage blocked — the session lasts until the page is reloaded.
+    // Storage blocked
   }
 }
 
-async function loadCredentials(): Promise<StoredCredentials> {
+async function loadLocalCredentials(): Promise<StoredCredentials> {
   const saved = readStorage<StoredCredentials | null>(STORAGE_KEYS.credentials, null);
   if (saved?.passwordHash && saved.salt) return saved;
-  // First run: create the default admin account.
   const salt = createId();
   const created: StoredCredentials = {
     email: DEFAULT_ADMIN.email,
@@ -68,13 +59,40 @@ async function loadCredentials(): Promise<StoredCredentials> {
   return created;
 }
 
+interface ApiUser {
+  id: string;
+  email: string;
+  name: string;
+  role: 'admin' | 'staff';
+  mustChangePassword: boolean;
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(readSession);
   const [usingDefaultPassword, setUsingDefaultPassword] = useState<boolean>(
-    () => readStorage<StoredCredentials | null>(STORAGE_KEYS.credentials, null)?.isDefault ?? true,
+    () => readStorage<StoredCredentials | null>(STORAGE_KEYS.credentials, null)?.isDefault ?? false,
   );
   const [failedAttempts, setFailedAttempts] = useState(0);
   const [lockedUntil, setLockedUntil] = useState(0);
+
+  // Verify existing JWT session on mount.
+  useEffect(() => {
+    const token = getAuthToken();
+    if (!token) return;
+    apiFetch<{ user: ApiUser }>('/auth/me')
+      .then(({ user }) => {
+        const next: Session = { email: user.email, name: user.name, loggedInAt: new Date().toISOString() };
+        setSession(next);
+        setUsingDefaultPassword(user.mustChangePassword);
+      })
+      .catch((err) => {
+        if (err instanceof ApiError && err.status === 401) {
+          setAuthToken(null);
+          saveSession(null);
+          setSession(null);
+        }
+      });
+  }, []);
 
   const login = useCallback(
     async (email: string, password: string, remember: boolean): Promise<LoginResult> => {
@@ -84,39 +102,73 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return { ok: false, error: `Too many attempts. Try again in ${seconds} seconds.` };
       }
 
-      const creds = await loadCredentials();
-      const emailMatches = email.trim().toLowerCase() === creds.email.toLowerCase();
-      const passwordMatches = (await hashPassword(password, creds.salt)) === creds.passwordHash;
-
-      if (!emailMatches || !passwordMatches) {
-        const attempts = failedAttempts + 1;
-        if (attempts >= MAX_ATTEMPTS) {
-          setFailedAttempts(0);
-          setLockedUntil(now + LOCKOUT_MS);
-          return { ok: false, error: 'Too many attempts. Try again in 30 seconds.' };
+      try {
+        const res = await apiFetch<{ token: string; user: ApiUser }>('/auth/login', {
+          method: 'POST',
+          body: JSON.stringify({ email: email.trim(), password }),
+        });
+        setAuthToken(res.token, remember);
+        const next: Session = { email: res.user.email, name: res.user.name, loggedInAt: new Date().toISOString() };
+        saveSession(next, remember);
+        setSession(next);
+        setFailedAttempts(0);
+        setUsingDefaultPassword(res.user.mustChangePassword);
+        window.dispatchEvent(new Event('quotepro:auth-changed'));
+        return { ok: true };
+      } catch (err) {
+        if (err instanceof ApiError) {
+          return { ok: false, error: err.message };
         }
-        setFailedAttempts(attempts);
-        // Same message for both cases so it doesn't reveal which part was wrong.
-        return { ok: false, error: 'Incorrect email or password.' };
+        // Offline / no-backend fallback
+        const creds = await loadLocalCredentials();
+        const emailMatches = email.trim().toLowerCase() === creds.email.toLowerCase();
+        const passwordMatches = (await hashPassword(password, creds.salt)) === creds.passwordHash;
+        if (!emailMatches || !passwordMatches) {
+          const attempts = failedAttempts + 1;
+          if (attempts >= MAX_ATTEMPTS) {
+            setFailedAttempts(0);
+            setLockedUntil(now + LOCKOUT_MS);
+            return { ok: false, error: 'Too many attempts. Try again in 30 seconds.' };
+          }
+          setFailedAttempts(attempts);
+          return { ok: false, error: 'Incorrect email or password.' };
+        }
+        const next: Session = { email: creds.email, name: creds.name, loggedInAt: new Date().toISOString() };
+        saveSession(next, remember);
+        setSession(next);
+        setFailedAttempts(0);
+        setUsingDefaultPassword(creds.isDefault);
+        return { ok: true };
       }
-
-      const next: Session = { email: creds.email, name: creds.name, loggedInAt: new Date().toISOString() };
-      saveSession(next, remember);
-      setSession(next);
-      setFailedAttempts(0);
-      setUsingDefaultPassword(creds.isDefault);
-      return { ok: true };
     },
     [failedAttempts, lockedUntil],
   );
 
   const logout = useCallback(() => {
+    setAuthToken(null);
     saveSession(null);
     setSession(null);
+    window.dispatchEvent(new Event('quotepro:auth-changed'));
   }, []);
 
   const changePassword = useCallback(async (currentPassword: string, newPassword: string): Promise<LoginResult> => {
-    const creds = await loadCredentials();
+    const token = getAuthToken();
+    if (token) {
+      try {
+        const res = await apiFetch<{ user: ApiUser }>('/auth/change-password', {
+          method: 'POST',
+          body: JSON.stringify({ currentPassword, newPassword }),
+        });
+        setUsingDefaultPassword(res.user.mustChangePassword);
+        return { ok: true };
+      } catch (err) {
+        if (err instanceof ApiError) {
+          return { ok: false, error: err.message };
+        }
+      }
+    }
+
+    const creds = await loadLocalCredentials();
     if ((await hashPassword(currentPassword, creds.salt)) !== creds.passwordHash) {
       return { ok: false, error: 'Current password is incorrect.' };
     }

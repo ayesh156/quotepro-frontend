@@ -6,6 +6,7 @@ export interface CompanyProfile {
   logo: string | null;
   address: string;
   phone: string;
+  secondaryPhone?: string;
   email: string;
   website: string;
   /** Taxpayer Identification Number. */

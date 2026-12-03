@@ -6,6 +6,8 @@ import CreateQuotationPage from '../pages/dashboard/CreateQuotationPage';
 import QuotationDetailPage from '../pages/dashboard/QuotationDetailPage';
 import CustomersPage from '../pages/dashboard/CustomersPage';
 import InvoicesPage from '../pages/dashboard/InvoicesPage';
+import CreateInvoicePage from '../pages/dashboard/CreateInvoicePage';
+import InvoiceDetailPage from '../pages/dashboard/InvoiceDetailPage';
 import SettingsPage from '../pages/dashboard/SettingsPage';
 import NotFoundPage from '../pages/NotFoundPage';
 import LoginPage from '../pages/auth/LoginPage';
@@ -37,7 +39,12 @@ export default function AppRoutes() {
         </Route>
 
         <Route path="customers" element={<CustomersPage />} />
-        <Route path="invoices" element={<InvoicesPage />} />
+        <Route path="invoices">
+          <Route index element={<InvoicesPage />} />
+          <Route path="new" element={<CreateInvoicePage />} />
+          <Route path=":id" element={<InvoiceDetailPage />} />
+          <Route path=":id/edit" element={<EditInvoiceRoute />} />
+        </Route>
         <Route path="settings" element={<SettingsPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
@@ -49,4 +56,9 @@ export default function AppRoutes() {
 function EditQuotationRoute() {
   const { id } = useParams();
   return <CreateQuotationPage key={id} />;
+}
+
+function EditInvoiceRoute() {
+  const { id } = useParams();
+  return <CreateInvoicePage key={id} />;
 }

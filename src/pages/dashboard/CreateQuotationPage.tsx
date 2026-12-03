@@ -167,13 +167,13 @@ export default function CreateQuotationPage() {
     if (form.items.length > 1) update({ items: form.items.filter((item) => item.id !== rowId) });
   };
 
-  const handleAddClient = (input: ClientInput) => {
-    const client = addClient(input);
+  const handleAddClient = async (input: ClientInput) => {
+    const client = await addClient(input);
     update({ clientId: client.id });
     setClientModalOpen(false);
   };
 
-  const save = (status: QuotationStatus) => {
+  const save = async (status: QuotationStatus) => {
     setSubmitted(true);
     const found = validate(form);
     setErrors(found);
@@ -205,7 +205,7 @@ export default function CreateQuotationPage() {
       notes: form.notes.trim(),
     };
 
-    const saved = isEdit && existing ? updateQuotation(existing.id, input) : createQuotation(input);
+    const saved = isEdit && existing ? await updateQuotation(existing.id, input) : await createQuotation(input);
     if (saved) navigate(`/quotations/${saved.id}`);
   };
 

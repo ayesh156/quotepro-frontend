@@ -5,11 +5,20 @@ import { Button } from '../../components/ui/Button';
 import { InputField } from '../../components/ui/InputField';
 import { ThemeToggle } from '../../components/ui/ThemeToggle';
 import { useAuth } from '../../hooks/useAuth';
+import { useSettings } from '../../hooks/useSettings';
 import { BRAND, DEFAULT_ADMIN } from '../../config/constants';
 
 /** Admin sign-in page at /login. */
 export default function LoginPage() {
   const { isAuthenticated, login, usingDefaultPassword } = useAuth();
+  const { settings } = useSettings();
+  const company = settings.company;
+  const companyName = company.name || BRAND.name;
+  const companyLogo = company.logo || BRAND.logo;
+  const companyAddress = company.address || BRAND.address;
+  const companyPhones = [company.phone || BRAND.phone, company.secondaryPhone || BRAND.secondaryPhone]
+    .filter((p) => Boolean(p && p.trim()))
+    .join(' / ');
   const navigate = useNavigate();
   const location = useLocation();
   const from = (location.state as { from?: string } | null)?.from || '/';
@@ -54,13 +63,13 @@ export default function LoginPage() {
 
         <div className="relative flex items-center gap-3 text-lg font-bold">
           <img
-            src={BRAND.logo}
-            alt={BRAND.name}
+            src={companyLogo}
+            alt={companyName}
             className="h-11 w-11 rounded-xl bg-white object-contain p-1 shadow-md ring-1 ring-white/25"
           />
           <div>
-            <span className="block tracking-wide">{BRAND.headerTitle}</span>
-            <span className="block text-xs font-normal text-brand-100">{BRAND.address}</span>
+            <span className="block uppercase tracking-wide">{companyName}</span>
+            <span className="block text-xs font-normal text-brand-100">{companyAddress}</span>
           </div>
         </div>
 
@@ -77,7 +86,7 @@ export default function LoginPage() {
           </ul>
         </div>
 
-        <p className="relative text-sm text-brand-200">© {new Date().getFullYear()} {BRAND.name} · {BRAND.phone}</p>
+        <p className="relative text-sm text-brand-200">© {new Date().getFullYear()} {companyName} · {companyPhones}</p>
       </aside>
 
       {/* Sign-in form */}
@@ -89,11 +98,11 @@ export default function LoginPage() {
         <div className="w-full max-w-md">
           <div className="mb-8 flex items-center gap-3 text-lg font-bold text-slate-900 lg:hidden dark:text-white">
             <img
-              src={BRAND.logo}
-              alt={BRAND.name}
+              src={companyLogo}
+              alt={companyName}
               className="h-10 w-10 rounded-xl bg-white object-contain p-0.5 shadow-md ring-1 ring-slate-200"
             />
-            <span>{BRAND.name}</span>
+            <span>{companyName}</span>
           </div>
 
           <div className="glass-strong rounded-3xl p-6 sm:p-8">

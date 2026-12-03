@@ -1,15 +1,18 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, CircleCheck, CircleX, FileText, Mail, MapPin, Pencil, Phone, Printer, Send, ShieldCheck, Trash2 } from 'lucide-react';
+import { ArrowLeft, CircleCheck, CircleX, Download, FileText, Mail, MapPin, MessageCircle, Pencil, Phone, Printer, Receipt, Send, ShieldCheck, Trash2 } from 'lucide-react';
 import { Card } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
 import { StatusBadge } from '../../components/ui/StatusBadge';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
 import { buttonVariants } from '../../components/ui/button-variants';
+import { EmailModal } from '../../components/modals/EmailModal';
+import { WhatsAppModal } from '../../components/modals/WhatsAppModal';
 import { BRAND, DEFAULT_SETTINGS } from '../../config/constants';
 import { useAppData } from '../../hooks/useAppData';
 import { useSettings } from '../../hooks/useSettings';
+import { downloadPdfFile } from '../../lib/api';
 import { amountToWords, formatCurrency, formatNumber } from '../../utils/formatters';
 import { lineTotal } from '../../utils/calculations';
 import { ItemThumbnail } from '../../features/quotations/ItemImage';
@@ -25,9 +28,14 @@ export default function QuotationDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const { quotations, setQuotationStatus, deleteQuotation } = useAppData();
+  const { quotations, setQuotationStatus, deleteQuotation, convertQuotationToInvoice } = useAppData();
   const { settings } = useSettings();
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [downloadingPdf, setDownloadingPdf] = useState(false);
+  const [converting, setConverting] = useState(false);
+  const [actionError, setActionError] = useState('');
+  const [emailOpen, setEmailOpen] = useState(false);
+  const [whatsappOpen, setWhatsappOpen] = useState(false);
 
   const quote = quotations.find((q) => q.id === id);
   const company = settings.company;
@@ -64,6 +72,8 @@ export default function QuotationDetailPage() {
     company.address && !LEGACY_ADDRESSES.has(company.address) ? company.address : BRAND.address;
   const companyPhone =
     company.phone && !LEGACY_PHONES.has(company.phone) ? company.phone : BRAND.phone;
+  const secondaryPhone = company.secondaryPhone ?? BRAND.secondaryPhone;
+  const combinedPhones = [companyPhone, secondaryPhone].filter((p) => Boolean(p && p.trim())).join(' / ');
   const companyEmail =
     company.email && !LEGACY_EMAILS.has(company.email) ? company.email : BRAND.email;
   const companyHours = company.businessHours || BRAND.businessHours;
@@ -74,12 +84,30 @@ export default function QuotationDetailPage() {
     [quote.client.address, quote.client.city].filter(Boolean).join(', ') ||
     'As per client billing address';
 
-  const mailto =
-    `mailto:${encodeURIComponent(quote.client.email)}` +
-    `?subject=${encodeURIComponent(`Quotation ${quote.quoteNumber} from ${companyName}`)}` +
-    `&body=${encodeURIComponent(
-      `Dear ${quote.client.contactName},\n\nPlease find our quotation ${quote.quoteNumber} for ${formatCurrency(totals.grandTotal)}, valid until ${formatDate(quote.validUntil)}.\n\nThank you,\n${companyName}\n${companyPhone}`,
-    )}`;
+  const handleDownloadPdf = async () => {
+    setDownloadingPdf(true);
+    setActionError('');
+    try {
+      await downloadPdfFile(`/quotations/${quote.id}/pdf`, `${quote.quoteNumber}.pdf`);
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Failed to generate PDF');
+    } finally {
+      setDownloadingPdf(false);
+    }
+  };
+
+  const handleConvertToInvoice = async () => {
+    setConverting(true);
+    setActionError('');
+    try {
+      const inv = await convertQuotationToInvoice(quote.id, { dueInDays: 14 });
+      navigate(`/invoices/${inv.id}`);
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Could not convert quotation to invoice');
+    } finally {
+      setConverting(false);
+    }
+  };
 
   return (
     <div className="mx-auto max-w-5xl space-y-6 print:m-0 print:max-w-none print:space-y-0">
@@ -108,20 +136,42 @@ export default function QuotationDetailPage() {
               </Button>
             </>
           )}
+          {quote.status !== 'rejected' && (
+            <Button size="sm" variant="outline" loading={converting} leftIcon={<Receipt size={15} className="text-brand-600" />} onClick={handleConvertToInvoice}>
+              {converting ? 'Converting…' : 'Convert to Invoice'}
+            </Button>
+          )}
           <Link to={`/quotations/${quote.id}/edit`} className={buttonVariants({ variant: 'outline', size: 'sm' })}>
             <Pencil size={15} aria-hidden /> Edit
           </Link>
-          <Button size="sm" variant="outline" leftIcon={<Printer size={15} />} onClick={() => window.print()}>
-            Print / PDF
+          <Button size="sm" loading={downloadingPdf} leftIcon={<Download size={15} />} onClick={handleDownloadPdf}>
+            {downloadingPdf ? 'Generating…' : 'Download PDF'}
           </Button>
-          <a href={mailto} className={buttonVariants({ size: 'sm' })}>
-            <Mail size={15} aria-hidden /> Email
-          </a>
+          <Button size="sm" variant="outline" leftIcon={<Printer size={15} />} onClick={() => window.print()}>
+            Print
+          </Button>
+          <Button size="sm" variant="outline" leftIcon={<Mail size={15} />} onClick={() => setEmailOpen(true)}>
+            Email
+          </Button>
+          <button
+            type="button"
+            onClick={() => setWhatsappOpen(true)}
+            className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-3 text-xs font-semibold text-white shadow-sm transition hover:bg-emerald-700"
+          >
+            <MessageCircle size={15} aria-hidden />
+            WhatsApp
+          </button>
           <Button size="icon" variant="ghost" onClick={() => setConfirmDelete(true)} aria-label="Delete quotation" title="Delete" className="hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-500/10">
             <Trash2 size={17} />
           </Button>
         </div>
       </div>
+
+      {actionError && (
+        <div role="alert" className="no-print rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300">
+          {actionError}
+        </div>
+      )}
 
       {/* Executive A4 Document — always pure white paper */}
       <article className="quotation-sheet overflow-hidden rounded-2xl border border-slate-200 bg-white text-slate-800 shadow-glass-lg print:overflow-visible print:rounded-none print:border-0 print:shadow-none">
@@ -148,7 +198,7 @@ export default function QuotationDetailPage() {
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-600 sm:text-sm print:text-xs">
                   <span className="inline-flex items-center gap-1.5">
                     <Phone size={13} className="text-[#C81E1E]" aria-hidden />
-                    {companyPhone}
+                    {combinedPhones}
                   </span>
                   <span className="inline-flex items-center gap-1.5">
                     <Mail size={13} className="text-[#C81E1E]" aria-hidden />
@@ -324,13 +374,37 @@ export default function QuotationDetailPage() {
         </div>
       </article>
 
+      <EmailModal
+        isOpen={emailOpen}
+        onClose={() => setEmailOpen(false)}
+        docType="quotation"
+        docId={quote.id}
+        docNumber={quote.quoteNumber}
+        defaultTo={quote.client.email}
+        defaultSubject={`Quotation ${quote.quoteNumber} from ${companyName}`}
+        defaultMessage={`Dear ${quote.client.contactName},\n\nPlease find attached our quotation ${quote.quoteNumber} for ${formatCurrency(totals.grandTotal)}, valid until ${formatDate(quote.validUntil)}.\n\nThank you,\n${companyName}\n${combinedPhones}`}
+      />
+
+      <WhatsAppModal
+        isOpen={whatsappOpen}
+        onClose={() => setWhatsappOpen(false)}
+        docType="quotation"
+        docId={quote.id}
+        docNumber={quote.quoteNumber}
+        clientName={quote.client.contactName || quote.client.companyName}
+        clientPhone={quote.client.phone}
+        totalAmount={totals.grandTotal}
+        dueOrValidDate={quote.validUntil}
+        itemSummary={quote.items.map((i) => `${i.description} (x${i.quantity})`).slice(0, 2).join(', ')}
+      />
+
       <ConfirmDialog
         isOpen={confirmDelete}
         title="Delete quotation?"
         message={`${quote.quoteNumber} for ${quote.client.companyName} will be permanently deleted.`}
         onCancel={() => setConfirmDelete(false)}
-        onConfirm={() => {
-          deleteQuotation(quote.id);
+        onConfirm={async () => {
+          await deleteQuotation(quote.id);
           navigate('/quotations', { replace: true });
         }}
       />
