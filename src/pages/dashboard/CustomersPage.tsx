@@ -179,7 +179,7 @@ export default function CustomersPage() {
                   </div>
                 </div>
                 <Link
-                  to={`/quotations/new?client=${client.id}`}
+                  to={`/system/quotations/new?client=${client.id}`}
                   className="mt-4 text-center text-sm font-medium text-brand-600 hover:underline dark:text-brand-400"
                 >
                   New quotation →

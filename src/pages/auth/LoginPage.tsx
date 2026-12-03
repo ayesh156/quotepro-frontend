@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
-import { Navigate, useLocation, useNavigate } from 'react-router-dom';
-import { CircleAlert, Eye, EyeOff, Lock, LogIn, Mail, ShieldCheck } from 'lucide-react';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { ArrowLeft, CircleAlert, Eye, EyeOff, Lock, LogIn, Mail, ShieldCheck } from 'lucide-react';
 import { Button } from '../../components/ui/Button';
 import { InputField } from '../../components/ui/InputField';
 import { ThemeToggle } from '../../components/ui/ThemeToggle';
@@ -8,7 +8,7 @@ import { useAuth } from '../../hooks/useAuth';
 import { useSettings } from '../../hooks/useSettings';
 import { BRAND, DEFAULT_ADMIN } from '../../config/constants';
 
-/** Admin sign-in page at /login. */
+/** Admin sign-in page at /system/login. */
 export default function LoginPage() {
   const { isAuthenticated, login, usingDefaultPassword } = useAuth();
   const { settings } = useSettings();
@@ -21,7 +21,7 @@ export default function LoginPage() {
     .join(' / ');
   const navigate = useNavigate();
   const location = useLocation();
-  const from = (location.state as { from?: string } | null)?.from || '/';
+  const from = (location.state as { from?: string } | null)?.from || '/system/dashboard';
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -91,6 +91,14 @@ export default function LoginPage() {
 
       {/* Sign-in form */}
       <main className="relative flex flex-1 items-center justify-center px-4 py-12 sm:px-8">
+        <div className="absolute left-4 top-4 sm:left-8 sm:top-6">
+          <Link
+            to="/"
+            className="inline-flex items-center gap-2 rounded-xl border border-slate-200/80 bg-white/80 px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm backdrop-blur-md transition hover:bg-white hover:text-brand-700 dark:border-zinc-700/70 dark:bg-slate-900/70 dark:text-zinc-200 dark:hover:bg-slate-900"
+          >
+            <ArrowLeft size={14} aria-hidden /> Back to Storefront
+          </Link>
+        </div>
         <div className="absolute right-4 top-4 sm:right-8 sm:top-6">
           <ThemeToggle />
         </div>

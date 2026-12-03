@@ -63,7 +63,7 @@ export default function DashboardPage() {
         title="Dashboard"
         description="Here's an overview of your quotations and clients."
         actions={
-          <Link to="/quotations/new" className={buttonVariants()}>
+          <Link to="/system/quotations/new" className={buttonVariants()}>
             <Plus size={18} aria-hidden />
             New Quotation
           </Link>
@@ -99,7 +99,7 @@ export default function DashboardPage() {
           icon={<Users size={20} aria-hidden />}
           gradient="from-sky-500 to-blue-600 shadow-sky-500/25"
           footnote={
-            <Link to="/customers" className="font-medium text-brand-600 hover:underline dark:text-brand-400">
+            <Link to="/system/customers" className="font-medium text-brand-600 hover:underline dark:text-brand-400">
               Manage clients
             </Link>
           }
@@ -112,7 +112,7 @@ export default function DashboardPage() {
           <div className="flex items-center justify-between border-b border-slate-200/70 px-6 py-5 dark:border-zinc-800/70">
             <h2 className="text-base font-semibold text-slate-900 dark:text-zinc-100">Recent Quotations</h2>
             <Link
-              to="/quotations"
+              to="/system/quotations"
               className="flex items-center gap-1 text-sm font-medium text-brand-600 hover:underline dark:text-brand-400"
             >
               View all <ChevronRight size={14} aria-hidden />
@@ -137,7 +137,7 @@ export default function DashboardPage() {
                   {recent.map((q) => (
                     <tr key={q.id} className="transition-colors hover:bg-slate-50/60 dark:hover:bg-zinc-800/30">
                       <td className="whitespace-nowrap px-6 py-3.5 font-medium">
-                        <Link to={`/quotations/${q.id}`} className="text-slate-900 hover:text-brand-600 dark:text-zinc-100 dark:hover:text-brand-400">
+                        <Link to={`/system/quotations/${q.id}`} className="text-slate-900 hover:text-brand-600 dark:text-zinc-100 dark:hover:text-brand-400">
                           {q.quoteNumber}
                         </Link>
                       </td>
@@ -169,7 +169,7 @@ export default function DashboardPage() {
             {pipeline.map((p) => (
               <li key={p.status}>
                 <Link
-                  to={`/quotations?status=${p.status}`}
+                  to={`/system/quotations?status=${p.status}`}
                   className="flex items-center justify-between gap-3 rounded-xl px-2 py-1.5 transition hover:bg-slate-100/70 xl:flex-col xl:items-start xl:gap-1 2xl:flex-row 2xl:items-center 2xl:gap-3 dark:hover:bg-zinc-800/50"
                 >
                   <span className="flex items-center gap-2.5 text-sm text-slate-700 dark:text-zinc-300">
@@ -194,7 +194,7 @@ export default function DashboardPage() {
             <p className="mt-1 text-sm text-brand-100">VAT and SSCL are calculated for you as you add items.</p>
           </div>
           <Link
-            to="/quotations/new"
+            to="/system/quotations/new"
             className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-white px-6 py-3 font-semibold text-brand-700 shadow-lg transition hover:bg-brand-50"
           >
             Create Quotation <ArrowRight size={18} aria-hidden />

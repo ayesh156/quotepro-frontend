@@ -7,7 +7,7 @@ import { Card } from '../../components/ui/Card';
 import { PageHeader } from '../../components/ui/PageHeader';
 import { StatusBadge } from '../../components/ui/StatusBadge';
 import { InputField } from '../../components/ui/InputField';
-import { SelectField } from '../../components/ui/SelectField';
+import { SearchableSelect } from '../../components/ui/SearchableSelect';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { Button } from '../../components/ui/Button';
 import { buttonVariants } from '../../components/ui/button-variants';
@@ -146,7 +146,7 @@ export default function QuotationsPage() {
     setDownloadingId(q.id);
     setActionError('');
     try {
-      await downloadPdfFile(`/quotations/${q.id}/pdf`, `${q.quoteNumber}.pdf`);
+      await downloadPdfFile(`/system/quotations/${q.id}/pdf`, `${q.quoteNumber}.pdf`);
     } catch (err) {
       setActionError(err instanceof Error ? err.message : 'Failed to download PDF');
     } finally {
@@ -159,7 +159,7 @@ export default function QuotationsPage() {
     setActionError('');
     try {
       const inv = await convertQuotationToInvoice(q.id, { dueInDays: 14 });
-      navigate(`/invoices/${inv.id}`);
+      navigate(`/system/invoices/${inv.id}`);
     } catch (err) {
       setActionError(err instanceof Error ? err.message : 'Could not convert quotation to invoice');
     } finally {
@@ -176,7 +176,7 @@ export default function QuotationsPage() {
         title="Quotations"
         description="Create, track and manage the quotations you send to clients."
         actions={
-          <Link to="/quotations/new" className={buttonVariants({ className: 'w-full sm:w-auto' })}>
+          <Link to="/system/quotations/new" className={buttonVariants({ className: 'w-full sm:w-auto' })}>
             <Plus size={18} aria-hidden />
             New Quotation
           </Link>
@@ -202,12 +202,13 @@ export default function QuotationsPage() {
           }}
           containerClassName="sm:max-w-md"
         />
-        <SelectField
+        <SearchableSelect
           aria-label="Filter by status"
           icon={<Filter size={16} />}
           value={statusFilter}
-          onChange={setStatusFilter}
+          onChange={(v) => setStatusFilter(v || 'all')}
           containerClassName="sm:w-52"
+          searchPlaceholder="Search status…"
           options={[
             { value: 'all', label: 'All statuses' },
             ...QUOTATION_STATUSES.map((s) => ({ value: s, label: statusStyles[s].label, dot: statusStyles[s].dot })),
@@ -223,7 +224,7 @@ export default function QuotationsPage() {
             description={quotations.length === 0 ? 'Create your first quotation to get started.' : 'Try a different search term or status.'}
             action={
               quotations.length === 0 ? (
-                <Link to="/quotations/new" className={buttonVariants()}>
+                <Link to="/system/quotations/new" className={buttonVariants()}>
                   <Plus size={18} aria-hidden /> New Quotation
                 </Link>
               ) : (
@@ -242,7 +243,7 @@ export default function QuotationsPage() {
               <div key={q.id} className="glass rounded-2xl p-4 shadow-sm">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <Link to={`/quotations/${q.id}`} className="text-base font-bold text-slate-900 hover:text-brand-600 dark:text-white dark:hover:text-brand-400">
+                    <Link to={`/system/quotations/${q.id}`} className="text-base font-bold text-slate-900 hover:text-brand-600 dark:text-white dark:hover:text-brand-400">
                       {q.quoteNumber}
                     </Link>
                     <p className="mt-0.5 truncate text-sm font-semibold text-slate-800 dark:text-zinc-200">{q.client.companyName}</p>
@@ -265,7 +266,7 @@ export default function QuotationsPage() {
 
                 <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-slate-200/70 pt-3 dark:border-zinc-800/80">
                   <Link
-                    to={`/quotations/${q.id}`}
+                    to={`/system/quotations/${q.id}`}
                     className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white/80 px-3 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 dark:border-zinc-700 dark:bg-zinc-900/60 dark:text-zinc-200 dark:hover:bg-zinc-800"
                   >
                     <Eye size={14} /> View
@@ -296,7 +297,7 @@ export default function QuotationsPage() {
                     <Mail size={14} />
                   </button>
                   <Link
-                    to={`/quotations/${q.id}/edit`}
+                    to={`/system/quotations/${q.id}/edit`}
                     aria-label={`Edit ${q.quoteNumber}`}
                     className="inline-flex h-9 items-center justify-center rounded-xl border border-slate-200 bg-white/80 px-2.5 text-slate-600 transition hover:bg-slate-100 dark:border-zinc-700 dark:bg-zinc-900/60 dark:text-zinc-300"
                   >
@@ -340,7 +341,7 @@ export default function QuotationsPage() {
                   {pageItems.map((q) => (
                     <tr key={q.id} className="transition-colors hover:bg-slate-50/60 dark:hover:bg-zinc-800/30">
                       <td className="px-5 py-4 font-medium">
-                        <Link to={`/quotations/${q.id}`} className="text-slate-900 hover:text-brand-600 dark:text-zinc-100 dark:hover:text-brand-400">
+                        <Link to={`/system/quotations/${q.id}`} className="text-slate-900 hover:text-brand-600 dark:text-zinc-100 dark:hover:text-brand-400">
                           {q.quoteNumber}
                         </Link>
                       </td>
@@ -357,10 +358,10 @@ export default function QuotationsPage() {
                       </td>
                       <td className="px-5 py-4">
                         <div className="flex items-center justify-end gap-1">
-                          <Link to={`/quotations/${q.id}`} className={actionClass} title="View" aria-label={`View ${q.quoteNumber}`}>
+                          <Link to={`/system/quotations/${q.id}`} className={actionClass} title="View" aria-label={`View ${q.quoteNumber}`}>
                             <Eye size={17} />
                           </Link>
-                          <Link to={`/quotations/${q.id}/edit`} className={actionClass} title="Edit" aria-label={`Edit ${q.quoteNumber}`}>
+                          <Link to={`/system/quotations/${q.id}/edit`} className={actionClass} title="Edit" aria-label={`Edit ${q.quoteNumber}`}>
                             <Pencil size={17} />
                           </Link>
                           {q.status !== 'rejected' && (

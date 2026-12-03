@@ -1,4 +1,9 @@
-import { Navigate, Route, Routes, useParams } from 'react-router-dom';
+import { Route, Routes, useParams } from 'react-router-dom';
+import StoreLayout from '../layouts/StoreLayout';
+import HomePage from '../pages/store/HomePage';
+import ProductsPage from '../pages/store/ProductsPage';
+import ProductDetailPage from '../pages/store/ProductDetailPage';
+import ContactPage from '../pages/store/ContactPage';
 import DashboardLayout from '../layouts/DashboardLayout';
 import DashboardPage from '../pages/dashboard/DashboardPage';
 import QuotationsPage from '../pages/dashboard/QuotationsPage';
@@ -8,20 +13,34 @@ import CustomersPage from '../pages/dashboard/CustomersPage';
 import InvoicesPage from '../pages/dashboard/InvoicesPage';
 import CreateInvoicePage from '../pages/dashboard/CreateInvoicePage';
 import InvoiceDetailPage from '../pages/dashboard/InvoiceDetailPage';
+import ProductsManagementPage from '../pages/dashboard/ProductsManagementPage';
 import SettingsPage from '../pages/dashboard/SettingsPage';
 import NotFoundPage from '../pages/NotFoundPage';
 import LoginPage from '../pages/auth/LoginPage';
 import { ProtectedRoute } from './ProtectedRoute';
 
-/** All app routes. /login is public; every other page needs a login and renders inside DashboardLayout. */
+/**
+ * Dual-surface routing:
+ *  • `/` — Public CCTV E-Commerce Storefront + WhatsApp Commerce
+ *  • `/system` — Protected POS / Quotation / Invoice / Catalog Management
+ */
 export default function AppRoutes() {
   return (
     <Routes>
-      {/* Public */}
-      <Route path="/login" element={<LoginPage />} />
+      {/* Public E-Commerce Storefront */}
+      <Route element={<StoreLayout />}>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/products" element={<ProductsPage />} />
+        <Route path="/products/:slugOrId" element={<ProductDetailPage />} />
+        <Route path="/contact" element={<ContactPage />} />
+      </Route>
 
-      {/* Everything else needs an admin login */}
+      {/* Admin Login */}
+      <Route path="/system/login" element={<LoginPage />} />
+
+      {/* Protected Management System under /system */}
       <Route
+        path="/system"
         element={
           <ProtectedRoute>
             <DashboardLayout />
@@ -29,7 +48,7 @@ export default function AppRoutes() {
         }
       >
         <Route index element={<DashboardPage />} />
-        <Route path="dashboard" element={<Navigate to="/" replace />} />
+        <Route path="dashboard" element={<DashboardPage />} />
 
         <Route path="quotations">
           <Route index element={<QuotationsPage />} />
@@ -38,16 +57,20 @@ export default function AppRoutes() {
           <Route path=":id/edit" element={<EditQuotationRoute />} />
         </Route>
 
-        <Route path="customers" element={<CustomersPage />} />
         <Route path="invoices">
           <Route index element={<InvoicesPage />} />
           <Route path="new" element={<CreateInvoicePage />} />
           <Route path=":id" element={<InvoiceDetailPage />} />
           <Route path=":id/edit" element={<EditInvoiceRoute />} />
         </Route>
+
+        <Route path="customers" element={<CustomersPage />} />
+        <Route path="products" element={<ProductsManagementPage />} />
         <Route path="settings" element={<SettingsPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
+
+      <Route path="*" element={<NotFoundPage />} />
     </Routes>
   );
 }

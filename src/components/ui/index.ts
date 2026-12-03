@@ -9,6 +9,8 @@ export { TextAreaField } from './TextAreaField';
 export type { TextAreaFieldProps } from './TextAreaField';
 export { SelectField } from './SelectField';
 export type { SelectFieldProps, SelectOption } from './SelectField';
+export { SearchableSelect } from './SearchableSelect';
+export type { SearchableSelectProps, SearchableSelectOption } from './SearchableSelect';
 export { DatePicker } from './DatePicker';
 export type { DatePickerProps } from './DatePicker';
 export { Switch } from './Switch';

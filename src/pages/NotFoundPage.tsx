@@ -11,7 +11,7 @@ export default function NotFoundPage() {
         icon={<Compass size={28} />}
         title="Page not found"
         description="The page you're looking for doesn't exist or has moved."
-        action={<Link to="/" className={buttonVariants()}>Go to dashboard</Link>}
+        action={<Link to="/" className={buttonVariants()}>Go to Home</Link>}
       />
     </Card>
   );

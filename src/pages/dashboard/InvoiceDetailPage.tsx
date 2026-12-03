@@ -52,7 +52,7 @@ export default function InvoiceDetailPage() {
           icon={<Receipt size={28} />}
           title="Invoice not found"
           description="It may have been deleted, or the link is wrong."
-          action={<Link to="/invoices" className={buttonVariants({ variant: 'outline' })}>Back to invoices</Link>}
+          action={<Link to="/system/invoices" className={buttonVariants({ variant: 'outline' })}>Back to invoices</Link>}
         />
       </Card>
     );
@@ -112,7 +112,7 @@ export default function InvoiceDetailPage() {
     setDownloadingPdf(true);
     setPdfError('');
     try {
-      await downloadPdfFile(`/invoices/${inv.id}/pdf`, `${inv.invoiceNumber}.pdf`);
+      await downloadPdfFile(`/system/invoices/${inv.id}/pdf`, `${inv.invoiceNumber}.pdf`);
     } catch (err) {
       setPdfError(err instanceof Error ? err.message : 'Failed to generate PDF');
     } finally {
@@ -130,14 +130,14 @@ export default function InvoiceDetailPage() {
       {/* Action bar */}
       <div className="glass no-print flex flex-col gap-4 rounded-2xl p-4 lg:flex-row lg:items-center lg:justify-between print:hidden">
         <div className="flex flex-wrap items-center gap-3">
-          <Link to="/invoices" className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 dark:text-zinc-400 dark:hover:bg-zinc-800" aria-label="Back to invoices">
+          <Link to="/system/invoices" className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 dark:text-zinc-400 dark:hover:bg-zinc-800" aria-label="Back to invoices">
             <ArrowLeft size={18} />
           </Link>
           <span className="font-semibold text-slate-900 dark:text-zinc-100">{inv.invoiceNumber}</span>
           <StatusBadge status={inv.status} />
           {(inv.quotationNumber || linkedQuote) && (
             <Link
-              to={`/quotations/${inv.quotationId}`}
+              to={`/system/quotations/${inv.quotationId}`}
               className="rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-medium text-brand-700 hover:underline dark:bg-zinc-800 dark:text-brand-300"
             >
               Ref: {inv.quotationNumber || linkedQuote?.quoteNumber}
@@ -170,7 +170,7 @@ export default function InvoiceDetailPage() {
             </Button>
           )}
 
-          <Link to={`/invoices/${inv.id}/edit`} className={buttonVariants({ variant: 'outline', size: 'sm' })}>
+          <Link to={`/system/invoices/${inv.id}/edit`} className={buttonVariants({ variant: 'outline', size: 'sm' })}>
             <Pencil size={15} aria-hidden /> Edit
           </Link>
 
@@ -457,7 +457,7 @@ export default function InvoiceDetailPage() {
         onCancel={() => setConfirmDelete(false)}
         onConfirm={async () => {
           await deleteInvoice(inv.id);
-          navigate('/invoices', { replace: true });
+          navigate('/system/invoices', { replace: true });
         }}
       />
     </div>

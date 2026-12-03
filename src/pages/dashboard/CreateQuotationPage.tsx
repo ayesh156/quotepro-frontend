@@ -206,7 +206,7 @@ export default function CreateQuotationPage() {
     };
 
     const saved = isEdit && existing ? await updateQuotation(existing.id, input) : await createQuotation(input);
-    if (saved) navigate(`/quotations/${saved.id}`);
+    if (saved) navigate(`/system/quotations/${saved.id}`);
   };
 
   const handleSubmit = (e: FormEvent) => {
@@ -221,7 +221,7 @@ export default function CreateQuotationPage() {
           icon={<FileText size={28} />}
           title="Quotation not found"
           description="It may have been deleted."
-          action={<Link to="/quotations" className={buttonVariants({ variant: 'outline' })}>Back to quotations</Link>}
+          action={<Link to="/system/quotations" className={buttonVariants({ variant: 'outline' })}>Back to quotations</Link>}
         />
       </Card>
     );
@@ -235,7 +235,7 @@ export default function CreateQuotationPage() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <Link
-            to={existing ? `/quotations/${existing.id}` : '/quotations'}
+            to={existing ? `/system/quotations/${existing.id}` : '/system/quotations'}
             className="mb-2 inline-flex items-center gap-1.5 text-sm font-medium text-slate-200 drop-shadow-sm hover:text-white"
           >
             <ArrowLeft size={16} aria-hidden /> Back
@@ -253,7 +253,7 @@ export default function CreateQuotationPage() {
         <div className="flex gap-3">
           {existing ? (
             <>
-              <Link to={`/quotations/${existing.id}`} className={buttonVariants({ variant: 'outline', className: 'flex-1 sm:flex-none' })}>
+              <Link to={`/system/quotations/${existing.id}`} className={buttonVariants({ variant: 'outline', className: 'flex-1 sm:flex-none' })}>
                 Cancel
               </Link>
               <Button type="submit" leftIcon={<Save size={16} />} className="flex-1 sm:flex-none">

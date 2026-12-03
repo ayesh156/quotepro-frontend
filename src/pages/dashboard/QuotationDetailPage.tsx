@@ -56,7 +56,7 @@ export default function QuotationDetailPage() {
           icon={<FileText size={28} />}
           title="Quotation not found"
           description="It may have been deleted, or the link is wrong."
-          action={<Link to="/quotations" className={buttonVariants({ variant: 'outline' })}>Back to quotations</Link>}
+          action={<Link to="/system/quotations" className={buttonVariants({ variant: 'outline' })}>Back to quotations</Link>}
         />
       </Card>
     );
@@ -101,7 +101,7 @@ export default function QuotationDetailPage() {
     setActionError('');
     try {
       const inv = await convertQuotationToInvoice(quote.id, { dueInDays: 14 });
-      navigate(`/invoices/${inv.id}`);
+      navigate(`/system/invoices/${inv.id}`);
     } catch (err) {
       setActionError(err instanceof Error ? err.message : 'Could not convert quotation to invoice');
     } finally {
@@ -114,7 +114,7 @@ export default function QuotationDetailPage() {
       {/* Action bar (not printed) */}
       <div className="glass no-print flex flex-col gap-4 rounded-2xl p-4 lg:flex-row lg:items-center lg:justify-between print:hidden">
         <div className="flex items-center gap-3">
-          <Link to="/quotations" className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 dark:text-zinc-400 dark:hover:bg-zinc-800" aria-label="Back to quotations">
+          <Link to="/system/quotations" className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 dark:text-zinc-400 dark:hover:bg-zinc-800" aria-label="Back to quotations">
             <ArrowLeft size={18} />
           </Link>
           <span className="font-semibold text-slate-900 dark:text-zinc-100">{quote.quoteNumber}</span>
@@ -141,7 +141,7 @@ export default function QuotationDetailPage() {
               {converting ? 'Converting…' : 'Convert to Invoice'}
             </Button>
           )}
-          <Link to={`/quotations/${quote.id}/edit`} className={buttonVariants({ variant: 'outline', size: 'sm' })}>
+          <Link to={`/system/quotations/${quote.id}/edit`} className={buttonVariants({ variant: 'outline', size: 'sm' })}>
             <Pencil size={15} aria-hidden /> Edit
           </Link>
           <Button size="sm" loading={downloadingPdf} leftIcon={<Download size={15} />} onClick={handleDownloadPdf}>
@@ -405,7 +405,7 @@ export default function QuotationDetailPage() {
         onCancel={() => setConfirmDelete(false)}
         onConfirm={async () => {
           await deleteQuotation(quote.id);
-          navigate('/quotations', { replace: true });
+          navigate('/system/quotations', { replace: true });
         }}
       />
     </div>

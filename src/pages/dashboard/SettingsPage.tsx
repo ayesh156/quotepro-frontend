@@ -164,9 +164,11 @@ function CompanyTab() {
         <TextAreaField label="Address" rows={3} value={form.address} onChange={set('address')} containerClassName="md:col-span-2" />
         <InputField label="Primary Phone (VIP)" type="tel" icon={<Phone size={16} />} placeholder={BRAND.phone} value={form.phone} onChange={set('phone')} />
         <InputField label="Secondary Phone" type="tel" icon={<Phone size={16} />} placeholder={BRAND.secondaryPhone} value={form.secondaryPhone ?? ''} onChange={set('secondaryPhone')} />
+        <InputField label="Storefront WhatsApp Number" type="tel" icon={<Phone size={16} />} placeholder="+94 71 250 0068" value={form.whatsappNumber ?? ''} onChange={set('whatsappNumber')} hint="Used for storefront cart checkout & WhatsApp inquiries." />
         <InputField label="Email" type="email" icon={<Mail size={16} />} placeholder={BRAND.email} value={form.email} onChange={set('email')} />
         <InputField label="Business hours" placeholder={BRAND.businessHours} value={form.businessHours ?? ''} onChange={set('businessHours')} />
         <InputField label="Website" type="text" icon={<Globe size={16} />} placeholder="https://lcsecurity.lk" value={form.website} onChange={set('website')} />
+        <InputField label="Google Maps Embed URL (Optional)" type="text" icon={<Globe size={16} />} placeholder="Leave blank to auto-embed from business address" value={form.googleMapsEmbedUrl ?? ''} onChange={set('googleMapsEmbedUrl')} containerClassName="md:col-span-2" hint="Custom Google Maps iframe embed src, or leave blank to automatically locate your company address." />
         <InputField label="TIN (Taxpayer Identification No.)" icon={<Hash size={16} />} placeholder="e.g. 123456789" value={form.tin} onChange={set('tin')} />
         <InputField label="VAT Registration No." icon={<Hash size={16} />} placeholder="e.g. 123456789-7000" value={form.vatRegNo} onChange={set('vatRegNo')} hint="Required on tax invoices if you're VAT registered." />
       </div>

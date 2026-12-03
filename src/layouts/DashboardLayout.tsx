@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { ChevronDown, ChevronRight, KeyRound, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Settings, TriangleAlert, X } from 'lucide-react';
+import { ChevronDown, ChevronRight, ExternalLink, KeyRound, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Settings, TriangleAlert, X } from 'lucide-react';
 import { NavItem } from '../components/navigation/NavItem';
 import { ThemeToggle } from '../components/ui/ThemeToggle';
 import { MAIN_NAV, ROUTE_LABELS, SECONDARY_NAV, type NavEntry } from '../config/navigation';
@@ -26,9 +26,9 @@ function initials(name: string): string {
 function Brand({ collapsed }: { collapsed: boolean }) {
   return (
     <Link
-      to="/"
+      to="/system"
       className="flex items-center gap-3 rounded-xl text-white transition hover:opacity-90"
-      aria-label={`${BRAND.name} home`}
+      aria-label={`${BRAND.name} dashboard`}
     >
       <img
         src={BRAND.logo}
@@ -103,10 +103,10 @@ function ProfileMenu({ companyName, logo }: { companyName: string; logo: string 
             <p className="truncate text-xs text-slate-500 dark:text-zinc-400">{user?.email}</p>
           </div>
           <div className="py-1">
-            <button type="button" role="menuitem" className={itemClass} onClick={() => go('/settings')}>
+            <button type="button" role="menuitem" className={itemClass} onClick={() => go('/system/settings')}>
               <Settings size={16} aria-hidden /> Settings
             </button>
-            <button type="button" role="menuitem" className={itemClass} onClick={() => go('/settings?tab=security')}>
+            <button type="button" role="menuitem" className={itemClass} onClick={() => go('/system/settings?tab=security')}>
               <KeyRound size={16} aria-hidden /> Change password
             </button>
           </div>
@@ -117,7 +117,7 @@ function ProfileMenu({ companyName, logo }: { companyName: string; logo: string 
               className={cn(itemClass, 'text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-500/10')}
               onClick={() => {
                 logout();
-                navigate('/login', { replace: true });
+                navigate('/system/login', { replace: true });
               }}
             >
               <LogOut size={16} aria-hidden /> Sign out
@@ -205,9 +205,12 @@ export default function DashboardLayout() {
 
   const crumbs = useMemo(() => {
     const segments = location.pathname.split('/').filter(Boolean);
-    if (segments.length === 0) return [{ label: 'Dashboard', to: '/' }];
+    if (segments.length <= 1) return [{ label: 'Dashboard', to: '/system' }];
     return segments.map((segment, i) => {
-      const quote = segments[0] === 'quotations' && i === 1 ? quotations.find((q) => q.id === segment) : undefined;
+      const quote =
+        segments[0] === 'system' && segments[1] === 'quotations' && i === 2
+          ? quotations.find((q) => q.id === segment)
+          : undefined;
       return {
         label: quote?.quoteNumber ?? ROUTE_LABELS[segment] ?? segment,
         to: '/' + segments.slice(0, i + 1).join('/'),
@@ -304,6 +307,13 @@ export default function DashboardLayout() {
           </div>
 
           <div className="flex shrink-0 items-center gap-2 md:gap-3">
+            <Link
+              to="/"
+              className="hidden items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700 sm:inline-flex dark:border-white/10 dark:bg-white/5 dark:text-slate-200 dark:hover:bg-white/10"
+            >
+              <ExternalLink size={13} aria-hidden />
+              Storefront
+            </Link>
             <ThemeToggle />
             <div className="mx-1 hidden h-6 w-px bg-slate-200 sm:block dark:bg-white/15" aria-hidden />
             <ProfileMenu companyName={companyName} logo={settings.company.logo ?? BRAND.logo} />
@@ -319,7 +329,7 @@ export default function DashboardLayout() {
                   <TriangleAlert size={18} className="shrink-0" aria-hidden />
                   You're still using the default admin password.
                 </span>
-                <Link to="/settings?tab=security" className="font-semibold underline underline-offset-2 hover:no-underline">
+                <Link to="/system/settings?tab=security" className="font-semibold underline underline-offset-2 hover:no-underline">
                   Change it now
                 </Link>
               </div>

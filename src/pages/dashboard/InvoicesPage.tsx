@@ -8,7 +8,7 @@ import { Card } from '../../components/ui/Card';
 import { StatCard } from '../../components/ui/StatCard';
 import { StatusBadge } from '../../components/ui/StatusBadge';
 import { InputField } from '../../components/ui/InputField';
-import { SelectField } from '../../components/ui/SelectField';
+import { SearchableSelect } from '../../components/ui/SearchableSelect';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
 import { buttonVariants } from '../../components/ui/button-variants';
@@ -64,7 +64,7 @@ export default function InvoicesPage() {
     setDownloadingId(inv.id);
     setActionError('');
     try {
-      await downloadPdfFile(`/invoices/${inv.id}/pdf`, `${inv.invoiceNumber}.pdf`);
+      await downloadPdfFile(`/system/invoices/${inv.id}/pdf`, `${inv.invoiceNumber}.pdf`);
     } catch (err) {
       setActionError(err instanceof Error ? err.message : 'Failed to download PDF');
     } finally {
@@ -81,7 +81,7 @@ export default function InvoicesPage() {
         title="Invoices"
         description="Create standalone invoices or convert approved quotations and track payments."
         actions={
-          <Link to="/invoices/new" className={buttonVariants({ className: 'w-full sm:w-auto' })}>
+          <Link to="/system/invoices/new" className={buttonVariants({ className: 'w-full sm:w-auto' })}>
             <Plus size={18} aria-hidden />
             New Invoice
           </Link>
@@ -110,12 +110,13 @@ export default function InvoicesPage() {
           onChange={(e) => setSearch(e.target.value)}
           containerClassName="sm:max-w-md"
         />
-        <SelectField
+        <SearchableSelect
           aria-label="Filter by status"
           icon={<Filter size={16} />}
           value={status}
-          onChange={(v) => setStatus(v as InvoiceStatus | 'all')}
+          onChange={(v) => setStatus((v || 'all') as InvoiceStatus | 'all')}
           containerClassName="sm:w-48"
+          searchPlaceholder="Search status…"
           options={[
             { value: 'all', label: 'All statuses' },
             ...INVOICE_STATUSES.map((s) => ({ value: s, label: statusStyles[s].label, dot: statusStyles[s].dot })),
@@ -130,7 +131,7 @@ export default function InvoicesPage() {
             title="No invoices found"
             description={invoices.length === 0 ? 'Create your first invoice to get started.' : 'Try a different search or status.'}
             action={
-              <Link to="/invoices/new" className={buttonVariants()}>
+              <Link to="/system/invoices/new" className={buttonVariants()}>
                 <Plus size={18} aria-hidden /> New Invoice
               </Link>
             }
@@ -150,12 +151,12 @@ export default function InvoicesPage() {
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <Link to={`/invoices/${inv.id}`} className="text-base font-bold text-slate-900 hover:text-brand-600 dark:text-white dark:hover:text-brand-400">
+                        <Link to={`/system/invoices/${inv.id}`} className="text-base font-bold text-slate-900 hover:text-brand-600 dark:text-white dark:hover:text-brand-400">
                           {inv.invoiceNumber}
                         </Link>
                         {linkedQuoteNo && (
                           <Link
-                            to={`/quotations/${inv.quotationId}`}
+                            to={`/system/quotations/${inv.quotationId}`}
                             className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-brand-700 dark:bg-zinc-800 dark:text-brand-300"
                           >
                             {linkedQuoteNo}
@@ -183,7 +184,7 @@ export default function InvoicesPage() {
 
                   <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-slate-200/70 pt-3 dark:border-zinc-800/80">
                     <Link
-                      to={`/invoices/${inv.id}`}
+                      to={`/system/invoices/${inv.id}`}
                       className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white/80 px-3 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 dark:border-zinc-700 dark:bg-zinc-900/60 dark:text-zinc-200 dark:hover:bg-zinc-800"
                     >
                       <Eye size={14} /> View
@@ -214,7 +215,7 @@ export default function InvoicesPage() {
                       <Mail size={14} />
                     </button>
                     <Link
-                      to={`/invoices/${inv.id}/edit`}
+                      to={`/system/invoices/${inv.id}/edit`}
                       aria-label={`Edit ${inv.invoiceNumber}`}
                       className="inline-flex h-9 items-center justify-center rounded-xl border border-slate-200 bg-white/80 px-2.5 text-slate-600 transition hover:bg-slate-100 dark:border-zinc-700 dark:bg-zinc-900/60 dark:text-zinc-300"
                     >
@@ -259,13 +260,13 @@ export default function InvoicesPage() {
                     return (
                       <tr key={inv.id} className="transition-colors hover:bg-slate-50/60 dark:hover:bg-zinc-800/30">
                         <td className="px-5 py-4 font-medium">
-                          <Link to={`/invoices/${inv.id}`} className="text-slate-900 hover:text-brand-600 dark:text-zinc-100 dark:hover:text-brand-400">
+                          <Link to={`/system/invoices/${inv.id}`} className="text-slate-900 hover:text-brand-600 dark:text-zinc-100 dark:hover:text-brand-400">
                             {inv.invoiceNumber}
                           </Link>
                         </td>
                         <td className="px-5 py-4">
                           {linkedQuoteNo ? (
-                            <Link to={`/quotations/${inv.quotationId}`} className="font-medium text-brand-600 hover:underline dark:text-brand-400">
+                            <Link to={`/system/quotations/${inv.quotationId}`} className="font-medium text-brand-600 hover:underline dark:text-brand-400">
                               {linkedQuoteNo}
                             </Link>
                           ) : (
@@ -286,10 +287,10 @@ export default function InvoicesPage() {
                         </td>
                         <td className="px-5 py-4">
                           <div className="flex items-center justify-end gap-1">
-                            <Link to={`/invoices/${inv.id}`} className={actionClass} title="View" aria-label={`View ${inv.invoiceNumber}`}>
+                            <Link to={`/system/invoices/${inv.id}`} className={actionClass} title="View" aria-label={`View ${inv.invoiceNumber}`}>
                               <Eye size={17} />
                             </Link>
-                            <Link to={`/invoices/${inv.id}/edit`} className={actionClass} title="Edit" aria-label={`Edit ${inv.invoiceNumber}`}>
+                            <Link to={`/system/invoices/${inv.id}/edit`} className={actionClass} title="Edit" aria-label={`Edit ${inv.invoiceNumber}`}>
                               <Pencil size={17} />
                             </Link>
                             <button

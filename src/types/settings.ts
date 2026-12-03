@@ -7,6 +7,7 @@ export interface CompanyProfile {
   address: string;
   phone: string;
   secondaryPhone?: string;
+  whatsappNumber?: string;
   email: string;
   website: string;
   /** Taxpayer Identification Number. */
@@ -14,6 +15,7 @@ export interface CompanyProfile {
   /** VAT registration number. */
   vatRegNo: string;
   businessHours?: string;
+  googleMapsEmbedUrl?: string;
 }
 
 export interface QuotationDefaults {

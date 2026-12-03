@@ -302,7 +302,7 @@ export default function CreateInvoicePage() {
       };
 
       const saved = isEdit && existing ? await updateInvoice(existing.id, payload) : await createInvoice(payload);
-      if (saved) navigate(`/invoices/${saved.id}`);
+      if (saved) navigate(`/system/invoices/${saved.id}`);
     } catch (err) {
       setSaveError(err instanceof Error ? err.message : 'Failed to save invoice');
     } finally {
@@ -317,7 +317,7 @@ export default function CreateInvoicePage() {
           icon={<Receipt size={28} />}
           title="Invoice not found"
           description="It may have been deleted."
-          action={<Link to="/invoices" className={buttonVariants({ variant: 'outline' })}>Back to invoices</Link>}
+          action={<Link to="/system/invoices" className={buttonVariants({ variant: 'outline' })}>Back to invoices</Link>}
         />
       </Card>
     );
@@ -327,7 +327,7 @@ export default function CreateInvoicePage() {
     <form onSubmit={handleSubmit} noValidate className="space-y-6 pb-10">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3">
-          <Link to="/invoices" className="rounded-xl p-2 text-slate-500 hover:bg-white/80 dark:text-zinc-400 dark:hover:bg-zinc-800" aria-label="Back to invoices">
+          <Link to="/system/invoices" className="rounded-xl p-2 text-slate-500 hover:bg-white/80 dark:text-zinc-400 dark:hover:bg-zinc-800" aria-label="Back to invoices">
             <ArrowLeft size={20} />
           </Link>
           <div>
@@ -340,7 +340,7 @@ export default function CreateInvoicePage() {
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <Link to="/invoices" className={buttonVariants({ variant: 'outline' })}>Cancel</Link>
+          <Link to="/system/invoices" className={buttonVariants({ variant: 'outline' })}>Cancel</Link>
           <Button type="submit" loading={saving} leftIcon={<Save size={16} />}>
             {saving ? 'Saving…' : isEdit ? 'Update Invoice' : 'Save Invoice'}
           </Button>
