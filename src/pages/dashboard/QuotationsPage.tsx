@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
-  ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight, Download, Eye, FileText, Filter, Loader2, Mail, MessageCircle, Pencil, Plus, Receipt, Search,
+  ArrowDown, ArrowUp, ArrowUpDown, Download, Eye, FileText, Filter, Loader2, Mail, MessageCircle, Pencil, Plus, Receipt, Search,
 } from 'lucide-react';
 import { Card } from '../../components/ui/Card';
 import { PageHeader } from '../../components/ui/PageHeader';
@@ -10,6 +10,7 @@ import { InputField } from '../../components/ui/InputField';
 import { SearchableSelect } from '../../components/ui/SearchableSelect';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { Button } from '../../components/ui/Button';
+import { Pagination } from '../../components/ui/Pagination';
 import { buttonVariants } from '../../components/ui/button-variants';
 import { EmailModal } from '../../components/modals/EmailModal';
 import { WhatsAppModal } from '../../components/modals/WhatsAppModal';
@@ -121,8 +122,6 @@ export default function QuotationsPage() {
   const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const currentPage = Math.min(page, pageCount);
   const pageItems = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
-  const firstShown = filtered.length === 0 ? 0 : (currentPage - 1) * PAGE_SIZE + 1;
-  const lastShown = Math.min(currentPage * PAGE_SIZE, filtered.length);
 
   const handleSort = (key: SortKey) => {
     setSort((prev) => (prev.key === key ? { key, dir: prev.dir === 'asc' ? 'desc' : 'asc' } : { key, dir: key === 'client' || key === 'quoteNumber' ? 'asc' : 'desc' }));
@@ -240,7 +239,7 @@ export default function QuotationsPage() {
           {/* Mobile Card List View (< md) */}
           <div className="block space-y-3 md:hidden">
             {pageItems.map((q) => (
-              <div key={q.id} className="glass rounded-2xl p-4 shadow-sm">
+              <div key={q.id} className="glass overflow-hidden rounded-2xl p-3.5 shadow-sm sm:p-4">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <Link to={`/system/quotations/${q.id}`} className="text-base font-bold text-slate-900 hover:text-brand-600 dark:text-white dark:hover:text-brand-400">
@@ -413,25 +412,13 @@ export default function QuotationsPage() {
             </div>
           </Card>
 
-          {/* Pagination */}
-          <div className="glass flex flex-col items-center justify-between gap-3 rounded-2xl px-5 py-3.5 sm:flex-row">
-            <p className="text-sm text-slate-500 dark:text-zinc-400">
-              Showing <span className="font-medium text-slate-900 dark:text-white">{firstShown}</span>–
-              <span className="font-medium text-slate-900 dark:text-white">{lastShown}</span> of{' '}
-              <span className="font-medium text-slate-900 dark:text-white">{filtered.length}</span>
-            </p>
-            <div className="flex items-center gap-2">
-              <Button variant="outline" size="icon" onClick={() => setPage(currentPage - 1)} disabled={currentPage === 1} aria-label="Previous page">
-                <ChevronLeft size={18} />
-              </Button>
-              <span className="min-w-[4.5rem] text-center text-sm text-slate-600 dark:text-zinc-300">
-                Page {currentPage} / {pageCount}
-              </span>
-              <Button variant="outline" size="icon" onClick={() => setPage(currentPage + 1)} disabled={currentPage === pageCount} aria-label="Next page">
-                <ChevronRight size={18} />
-              </Button>
-            </div>
-          </div>
+          <Pagination
+            currentPage={currentPage}
+            totalItems={filtered.length}
+            pageSize={PAGE_SIZE}
+            onPageChange={setPage}
+            itemLabel="quotations"
+          />
         </>
       )}
 

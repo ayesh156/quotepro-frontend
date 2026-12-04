@@ -123,7 +123,7 @@ export default function HomePage() {
           aria-hidden
         />
 
-        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="relative mx-auto max-w-7xl px-2.5 sm:px-6 lg:px-8">
           <div className="max-w-3xl">
             <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-wider text-brand-100 backdrop-blur-md">
               <ShieldCheck size={15} className="text-accent-400" aria-hidden />
@@ -182,7 +182,7 @@ export default function HomePage() {
       </section>
 
       {/* Category Showcase */}
-      <section className="mx-auto mt-14 max-w-7xl px-4 sm:px-6 lg:px-8">
+      <section className="mx-auto mt-14 max-w-7xl px-2.5 sm:px-6 lg:px-8">
         <div className="mb-8 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
           <div>
             <p className="text-xs font-bold uppercase tracking-wider text-accent-600 dark:text-accent-400">
@@ -227,7 +227,7 @@ export default function HomePage() {
       </section>
 
       {/* Featured CCTV Products */}
-      <section className="mx-auto mt-16 max-w-7xl px-4 sm:px-6 lg:px-8">
+      <section className="mx-auto mt-16 max-w-7xl px-2.5 sm:px-6 lg:px-8">
         <div className="mb-8 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
           <div>
             <p className="text-xs font-bold uppercase tracking-wider text-accent-600 dark:text-accent-400">
@@ -273,7 +273,7 @@ export default function HomePage() {
       </section>
 
       {/* Why Choose LC Security / Installation Workflow */}
-      <section className="mx-auto mt-16 max-w-7xl px-4 sm:px-6 lg:px-8">
+      <section className="mx-auto mt-16 max-w-7xl px-2.5 sm:px-6 lg:px-8">
         <div className="glass-strong rounded-3xl p-6 sm:p-10">
           <div className="max-w-2xl">
             <p className="text-xs font-bold uppercase tracking-wider text-accent-600 dark:text-accent-400">

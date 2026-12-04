@@ -3,6 +3,7 @@ import StoreLayout from '../layouts/StoreLayout';
 import HomePage from '../pages/store/HomePage';
 import ProductsPage from '../pages/store/ProductsPage';
 import ProductDetailPage from '../pages/store/ProductDetailPage';
+import AboutPage from '../pages/store/AboutPage';
 import ContactPage from '../pages/store/ContactPage';
 import DashboardLayout from '../layouts/DashboardLayout';
 import DashboardPage from '../pages/dashboard/DashboardPage';
@@ -32,6 +33,7 @@ export default function AppRoutes() {
         <Route path="/" element={<HomePage />} />
         <Route path="/products" element={<ProductsPage />} />
         <Route path="/products/:slugOrId" element={<ProductDetailPage />} />
+        <Route path="/about" element={<AboutPage />} />
         <Route path="/contact" element={<ContactPage />} />
       </Route>
 

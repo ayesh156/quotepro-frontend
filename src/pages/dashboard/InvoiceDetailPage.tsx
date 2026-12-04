@@ -128,7 +128,7 @@ export default function InvoiceDetailPage() {
   return (
     <div className="mx-auto max-w-5xl space-y-6 print:m-0 print:max-w-none print:space-y-0">
       {/* Action bar */}
-      <div className="glass no-print flex flex-col gap-4 rounded-2xl p-4 lg:flex-row lg:items-center lg:justify-between print:hidden">
+      <div className="glass no-print flex flex-col gap-3 rounded-2xl p-3 sm:p-4 lg:flex-row lg:items-center lg:justify-between print:hidden">
         <div className="flex flex-wrap items-center gap-3">
           <Link to="/system/invoices" className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 dark:text-zinc-400 dark:hover:bg-zinc-800" aria-label="Back to invoices">
             <ArrowLeft size={18} />
@@ -220,7 +220,7 @@ export default function InvoiceDetailPage() {
       <article className="quotation-sheet overflow-hidden rounded-2xl border border-slate-200 bg-white text-slate-800 shadow-glass-lg print:overflow-visible print:rounded-none print:border-0 print:shadow-none">
         <div className="h-2 bg-gradient-to-r from-[#0F294A] via-[#1E3A8A] to-[#C81E1E]" />
 
-        <div className={compact ? 'p-6 sm:p-8 print:p-0 print:pt-3' : 'p-6 sm:p-10 print:p-0 print:pt-4'}>
+        <div className={compact ? 'p-3.5 sm:p-8 print:p-0 print:pt-3' : 'p-3.5 sm:p-10 print:p-0 print:pt-4'}>
           <header className="flex flex-col justify-between gap-6 border-b-2 border-[#0F294A]/15 pb-5 sm:flex-row sm:items-start print:flex-row print:items-start print:gap-5 print:pb-3">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-start print:flex-row print:items-start print:gap-3">
               <img

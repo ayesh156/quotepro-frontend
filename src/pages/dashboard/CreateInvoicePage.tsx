@@ -339,9 +339,9 @@ export default function CreateInvoicePage() {
             </p>
           </div>
         </div>
-        <div className="flex items-center gap-2">
-          <Link to="/system/invoices" className={buttonVariants({ variant: 'outline' })}>Cancel</Link>
-          <Button type="submit" loading={saving} leftIcon={<Save size={16} />}>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link to="/system/invoices" className={buttonVariants({ variant: 'outline', className: 'flex-1 sm:flex-none' })}>Cancel</Link>
+          <Button type="submit" loading={saving} leftIcon={<Save size={16} />} className="flex-1 sm:flex-none">
             {saving ? 'Saving…' : isEdit ? 'Update Invoice' : 'Save Invoice'}
           </Button>
         </div>
@@ -374,11 +374,11 @@ export default function CreateInvoicePage() {
           )}
 
           {/* Client & Dates */}
-          <Card>
+          <Card className="overflow-hidden">
             <CardHeader title="Client & Dates" description="Select the customer and billing dates." />
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div className="sm:col-span-2">
-                <div className="flex items-end gap-2">
+            <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="min-w-0 sm:col-span-2">
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
                   <SelectField
                     label="Client"
                     required
@@ -389,9 +389,9 @@ export default function CreateInvoicePage() {
                     onChange={(v) => update({ clientId: v })}
                     options={clientOptions}
                     error={errors.clientId}
-                    containerClassName="flex-1"
+                    containerClassName="min-w-0 flex-1"
                   />
-                  <Button type="button" variant="outline" onClick={() => setClientModalOpen(true)} leftIcon={<UserPlus size={16} />} className="shrink-0">
+                  <Button type="button" variant="outline" onClick={() => setClientModalOpen(true)} leftIcon={<UserPlus size={16} />} className="w-full shrink-0 sm:w-auto">
                     New Client
                   </Button>
                 </div>
@@ -425,13 +425,13 @@ export default function CreateInvoicePage() {
           </Card>
 
           {/* Line Items */}
-          <Card>
-            <div className="mb-4 flex items-center justify-between gap-3">
-              <div>
+          <Card className="overflow-hidden">
+            <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="min-w-0">
                 <h2 className="text-lg font-semibold text-slate-900 dark:text-white">Equipment &amp; Services</h2>
                 <p className="text-sm text-slate-500 dark:text-zinc-400">Up to 3 items fit cleanly on a single A4 page.</p>
               </div>
-              <Button type="button" variant="outline" size="sm" leftIcon={<Plus size={15} />} onClick={addRow}>
+              <Button type="button" variant="outline" size="sm" leftIcon={<Plus size={15} />} onClick={addRow} className="w-full shrink-0 sm:w-auto">
                 Add Item
               </Button>
             </div>
@@ -440,7 +440,7 @@ export default function CreateInvoicePage() {
               {form.items.map((item, idx) => {
                 const rowErr = errors.rows?.[item.id];
                 return (
-                  <div key={item.id} className="rounded-2xl border border-slate-200/80 bg-slate-50/50 p-4 dark:border-zinc-800 dark:bg-zinc-900/40">
+                  <div key={item.id} className="rounded-2xl border border-slate-200/80 bg-slate-50/50 p-3 sm:p-4 dark:border-zinc-800 dark:bg-zinc-900/40">
                     <div className="mb-3 flex items-center justify-between">
                       <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
                         <Package size={14} /> Item #{idx + 1}
@@ -459,7 +459,7 @@ export default function CreateInvoicePage() {
 
                     <div className="flex flex-col gap-4 sm:flex-row">
                       <ItemImagePicker value={item.imageUrl} onChange={(url) => updateRow(item.id, { imageUrl: url })} itemLabel={`Item #${idx + 1}`} />
-                      <div className="grid flex-1 grid-cols-1 gap-3 sm:grid-cols-6">
+                      <div className="grid min-w-0 flex-1 grid-cols-1 gap-3 sm:grid-cols-6">
                         <InputField
                           label="Description / Specifications"
                           required

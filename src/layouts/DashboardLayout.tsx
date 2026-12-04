@@ -273,7 +273,7 @@ export default function DashboardLayout() {
 
       <div className="flex min-w-0 flex-1 flex-col print:block print:m-0 print:p-0">
         {/* Solid top navigation bar — isolated from workspace background */}
-        <header className="no-print sticky top-0 z-20 flex h-16 shrink-0 items-center justify-between gap-4 border-b border-slate-200 bg-white px-4 shadow-sm md:px-8 dark:border-white/10 dark:bg-[#0B1E38] print:hidden">
+        <header className="no-print sticky top-0 z-20 flex h-16 shrink-0 items-center justify-between gap-3 border-b border-slate-200 bg-white px-3 shadow-sm sm:px-6 md:px-8 dark:border-white/10 dark:bg-[#0B1E38] print:hidden">
           <div className="flex min-w-0 items-center gap-2">
             <button
               type="button"
@@ -321,7 +321,7 @@ export default function DashboardLayout() {
         </header>
 
         {/* Main workspace container with bg-image.jpg + readability scrim */}
-        <main className="workspace-bg flex-1 px-4 py-6 md:px-8 md:py-8 print:bg-white print:bg-none print:m-0 print:p-0">
+        <main className="workspace-bg flex-1 px-2.5 py-4 sm:px-5 sm:py-6 md:px-8 md:py-8 print:bg-white print:bg-none print:m-0 print:p-0">
           <div className="relative z-10 mx-auto w-full max-w-7xl print:max-w-none print:m-0 print:p-0">
             {usingDefaultPassword && (
               <div role="status" className="mb-6 flex flex-col gap-3 rounded-2xl border border-amber-200 bg-amber-50/95 px-4 py-3 text-sm text-amber-800 shadow-md sm:flex-row sm:items-center sm:justify-between dark:border-amber-500/30 dark:bg-amber-950/90 dark:text-amber-200 print:hidden">

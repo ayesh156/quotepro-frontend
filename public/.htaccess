@@ -1,0 +1,23 @@
+# LC Security - CCTV & Solutions — Frontend SPA & Security Headers (.htaccess)
+# Compatible with Apache and OpenLiteSpeed (CyberPanel)
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+  RewriteRule ^index\.html$ - [L]
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule . /index.html [L]
+</IfModule>
+
+<IfModule mod_headers.c>
+  # Clear any restrictive upstream/default CSP (e.g., script-src 'none') before setting policy
+  Header always unset Content-Security-Policy
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; frame-src 'self' https://maps.google.com https://www.google.com; connect-src 'self' https://lcsecurity.nebulainfinite.com https://api-lcsecurity.nebulainfinite.com https://cloudflareinsights.com;"
+
+  Header always unset Permissions-Policy
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>

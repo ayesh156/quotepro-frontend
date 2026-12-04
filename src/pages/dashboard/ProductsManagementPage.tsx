@@ -22,6 +22,7 @@ import { Switch } from '../../components/ui/Switch';
 import { Modal } from '../../components/ui/Modal';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
 import { EmptyState } from '../../components/ui/EmptyState';
+import { Pagination } from '../../components/ui/Pagination';
 import { SearchableSelect, type SearchableSelectOption } from '../../components/ui/SearchableSelect';
 import { cn } from '../../lib/cn';
 
@@ -70,12 +71,15 @@ const EMPTY_FORM: ProductInput = {
   isActive: true,
 };
 
+const PAGE_SIZE = 10;
+
 export default function ProductsManagementPage() {
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState('all');
+  const [page, setPage] = useState(1);
 
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<Product | null>(null);
@@ -117,6 +121,10 @@ export default function ProductsManagementPage() {
       return true;
     });
   }, [products, search, categoryFilter, statusFilter]);
+
+  const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const currentPage = Math.min(page, pageCount);
+  const pageItems = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
 
   const categoryFilterOptions = useMemo<SearchableSelectOption[]>(
     () => [{ value: 'all', label: 'All Categories' }, ...CATEGORY_OPTIONS],
@@ -264,7 +272,10 @@ export default function ProductsManagementPage() {
             <input
               type="text"
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setPage(1);
+              }}
               placeholder="Search product name, SKU, brand…"
               aria-label="Search products"
               className="w-full rounded-xl border border-slate-200/90 bg-white/80 py-2.5 pl-10 pr-3.5 text-sm text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-brand-600 focus:ring-2 focus:ring-brand-500/30 dark:border-zinc-700/80 dark:bg-zinc-900/75 dark:text-zinc-100"
@@ -273,7 +284,10 @@ export default function ProductsManagementPage() {
 
           <SearchableSelect
             value={categoryFilter}
-            onChange={(val) => setCategoryFilter(val || 'all')}
+            onChange={(val) => {
+              setCategoryFilter(val || 'all');
+              setPage(1);
+            }}
             options={categoryFilterOptions}
             placeholder="All Categories"
             searchPlaceholder="Filter category…"
@@ -282,7 +296,10 @@ export default function ProductsManagementPage() {
 
           <SearchableSelect
             value={statusFilter}
-            onChange={(val) => setStatusFilter(val || 'all')}
+            onChange={(val) => {
+              setStatusFilter(val || 'all');
+              setPage(1);
+            }}
             options={STATUS_FILTER_OPTIONS}
             placeholder="All Products"
             searchPlaceholder="Filter visibility…"
@@ -315,7 +332,7 @@ export default function ProductsManagementPage() {
         <>
           {/* Mobile Card View */}
           <div className="space-y-3 md:hidden">
-            {filtered.map((p) => (
+            {pageItems.map((p) => (
               <Card key={p.id} className="space-y-3">
                 <div className="flex items-start gap-3">
                   <img
@@ -381,7 +398,7 @@ export default function ProductsManagementPage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-200/60 dark:divide-white/10">
-                  {filtered.map((p) => (
+                  {pageItems.map((p) => (
                     <tr key={p.id} className="transition hover:bg-slate-50/70 dark:hover:bg-white/5">
                       <td className="px-5 py-3.5">
                         <div className="flex items-center gap-3">
@@ -483,6 +500,14 @@ export default function ProductsManagementPage() {
               </table>
             </div>
           </Card>
+
+          <Pagination
+            currentPage={currentPage}
+            totalItems={filtered.length}
+            pageSize={PAGE_SIZE}
+            onPageChange={setPage}
+            itemLabel="products"
+          />
         </>
       )}
 

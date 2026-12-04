@@ -250,7 +250,7 @@ export default function CreateQuotationPage() {
             {isEdit ? 'Update the details below. Totals are recalculated automatically.' : 'Add the client and items. VAT and SSCL are calculated as you type.'}
           </p>
         </div>
-        <div className="flex gap-3">
+        <div className="flex flex-wrap gap-2.5 sm:gap-3">
           {existing ? (
             <>
               <Link to={`/system/quotations/${existing.id}`} className={buttonVariants({ variant: 'outline', className: 'flex-1 sm:flex-none' })}>
@@ -283,11 +283,11 @@ export default function CreateQuotationPage() {
         {/* Left: form */}
         <div className="space-y-6 lg:col-span-8">
           {/* Client & document details */}
-          <Card>
-            <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
-              <section aria-labelledby="client-heading" className="space-y-4">
+          <Card className="overflow-hidden">
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2 md:gap-8">
+              <section aria-labelledby="client-heading" className="min-w-0 space-y-4">
                 <CardHeader title={<span id="client-heading">Client</span>} icon={<Users size={18} />} />
-                <div className="flex items-end gap-2">
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
                   <SelectField
                     label="Select client"
                     required
@@ -296,6 +296,7 @@ export default function CreateQuotationPage() {
                     error={errors.clientId}
                     placeholder="Choose a client…"
                     searchable
+                    containerClassName="min-w-0 flex-1"
                     options={[...clients]
                       .sort((a, b) => a.companyName.localeCompare(b.companyName))
                       .map((c) => ({ value: c.id, label: c.companyName, description: [c.contactName, c.city].filter(Boolean).join(' · ') }))}
@@ -303,12 +304,13 @@ export default function CreateQuotationPage() {
                   <Button
                     variant="outline"
                     size="icon"
-                    className={cn('h-[42px] w-[42px] shrink-0', errors.clientId && 'mb-[22px]')}
+                    className={cn('h-[42px] w-full shrink-0 sm:w-[42px]', errors.clientId && 'sm:mb-[22px]')}
                     onClick={() => setClientModalOpen(true)}
                     aria-label="Add new client"
                     title="Add new client"
                   >
                     <UserPlus size={18} />
+                    <span className="sm:hidden">Add New Client</span>
                   </Button>
                 </div>
 
@@ -340,7 +342,7 @@ export default function CreateQuotationPage() {
                 )}
               </section>
 
-              <section aria-labelledby="doc-heading" className="space-y-4">
+              <section aria-labelledby="doc-heading" className="min-w-0 space-y-4">
                 <CardHeader title={<span id="doc-heading">Quotation Details</span>} icon={<Calendar size={18} />} />
                 <InputField
                   label="Quotation No"
@@ -348,7 +350,7 @@ export default function CreateQuotationPage() {
                   disabled
                   className="font-mono"
                 />
-                <div className="grid grid-cols-[minmax(0,1fr)_7.5rem] gap-3">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_7.5rem]">
                   <DatePicker
                     label="Issue date"
                     required
@@ -385,9 +387,9 @@ export default function CreateQuotationPage() {
 
           {/* Line items */}
           <Card flush className="overflow-hidden">
-            <div className="flex flex-col gap-4 border-b border-slate-200/70 p-5 sm:flex-row sm:items-center sm:justify-between md:px-6 dark:border-zinc-800/70">
+            <div className="flex flex-col gap-3 border-b border-slate-200/70 p-3.5 sm:flex-row sm:items-center sm:justify-between sm:p-5 md:px-6 dark:border-zinc-800/70">
               <CardHeader title="Items & Services" description="Description, quantity and unit price in LKR. Click the photo box to add a picture." icon={<Package size={18} />} />
-              <Button variant="secondary" size="sm" leftIcon={<Plus size={16} />} onClick={addItem} className="h-9 self-start sm:self-auto">
+              <Button variant="secondary" size="sm" leftIcon={<Plus size={16} />} onClick={addItem} className="h-9 w-full shrink-0 sm:w-auto">
                 Add Item
               </Button>
             </div>
@@ -409,10 +411,10 @@ export default function CreateQuotationPage() {
                 return (
                   <li
                     key={item.id}
-                    className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-end gap-3 px-5 py-4 md:grid-cols-[1.5rem_minmax(0,1fr)_8rem_5rem_8.5rem_8rem_2.25rem] md:items-start md:px-6"
+                    className="grid grid-cols-2 items-end gap-3 px-3.5 py-4 sm:px-5 md:grid-cols-[1.5rem_minmax(0,1fr)_8rem_5rem_8.5rem_8rem_2.25rem] md:items-start md:px-6"
                   >
                     <span className="hidden pt-2.5 text-sm font-medium text-slate-400 md:block">{index + 1}</span>
-                    <div className="col-span-3 flex items-start gap-2 md:col-span-1">
+                    <div className="col-span-2 flex min-w-0 items-start gap-2 md:col-span-1">
                       <div className={cn('shrink-0', 'pt-[26px] md:pt-0')}>
                         <ItemImagePicker
                           value={item.imageUrl}
@@ -428,6 +430,7 @@ export default function CreateQuotationPage() {
                         error={e.description}
                         label="Description"
                         labelClassName="md:sr-only"
+                        containerClassName="min-w-0 flex-1"
                       />
                     </div>
                     <InputField
@@ -466,7 +469,7 @@ export default function CreateQuotationPage() {
                       label="Unit price"
                       labelClassName="md:sr-only"
                     />
-                    <div className="order-last col-span-3 flex items-center justify-between rounded-xl bg-slate-50/80 px-3 py-2.5 text-sm md:order-none md:col-span-1 md:block md:text-right dark:bg-zinc-900/50">
+                    <div className="order-last col-span-2 flex items-center justify-between rounded-xl bg-slate-50/80 px-3 py-2.5 text-sm md:order-none md:col-span-1 md:block md:text-right dark:bg-zinc-900/50">
                       <span className="text-slate-500 md:hidden dark:text-zinc-400">Line total</span>
                       <span className="font-semibold tabular-nums text-slate-900 dark:text-zinc-100">
                         {formatCurrency(totals.lineTotals[index] ?? 0, { symbol: '' })}
@@ -490,7 +493,7 @@ export default function CreateQuotationPage() {
               })}
             </ol>
 
-            <div className="border-t border-slate-200/70 px-5 py-3 md:px-6 dark:border-zinc-800/70">
+            <div className="border-t border-slate-200/70 px-3.5 py-3 sm:px-5 md:px-6 dark:border-zinc-800/70">
               <button
                 type="button"
                 onClick={addItem}
@@ -532,7 +535,7 @@ export default function CreateQuotationPage() {
 
               {/* Discount */}
               <div className="space-y-2">
-                <div className="flex items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <span>Discount</span>
                   <div className="flex items-center gap-2">
                     <div className="flex rounded-lg bg-white/5 p-0.5 text-xs" role="radiogroup" aria-label="Discount type">

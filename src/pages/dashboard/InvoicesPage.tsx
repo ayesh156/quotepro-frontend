@@ -11,6 +11,7 @@ import { InputField } from '../../components/ui/InputField';
 import { SearchableSelect } from '../../components/ui/SearchableSelect';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
+import { Pagination } from '../../components/ui/Pagination';
 import { buttonVariants } from '../../components/ui/button-variants';
 import { EmailModal } from '../../components/modals/EmailModal';
 import { WhatsAppModal } from '../../components/modals/WhatsAppModal';
@@ -23,11 +24,14 @@ import { formatDate, daysBetween, todayISO } from '../../utils/date';
 import { statusStyles } from '../../styles/colors';
 import { INVOICE_STATUSES, type Invoice, type InvoiceStatus } from '../../types/invoice';
 
+const PAGE_SIZE = 10;
+
 export default function InvoicesPage() {
   const { invoices, quotations, deleteInvoice } = useAppData();
   const { settings } = useSettings();
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState<InvoiceStatus | 'all'>('all');
+  const [page, setPage] = useState(1);
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
   const [actionError, setActionError] = useState('');
   const [deleteTarget, setDeleteTarget] = useState<Invoice | null>(null);
@@ -57,6 +61,10 @@ export default function InvoicesPage() {
       )
       .sort((a, b) => b.issueDate.localeCompare(a.issueDate));
   }, [invoices, search, status]);
+
+  const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const currentPage = Math.min(page, pageCount);
+  const pageItems = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
 
   const today = todayISO();
 
@@ -107,14 +115,20 @@ export default function InvoicesPage() {
           icon={<Search size={16} />}
           placeholder="Search by invoice no or client…"
           value={search}
-          onChange={(e) => setSearch(e.target.value)}
+          onChange={(e) => {
+            setSearch(e.target.value);
+            setPage(1);
+          }}
           containerClassName="sm:max-w-md"
         />
         <SearchableSelect
           aria-label="Filter by status"
           icon={<Filter size={16} />}
           value={status}
-          onChange={(v) => setStatus((v || 'all') as InvoiceStatus | 'all')}
+          onChange={(v) => {
+            setStatus((v || 'all') as InvoiceStatus | 'all');
+            setPage(1);
+          }}
           containerClassName="sm:w-48"
           searchPlaceholder="Search status…"
           options={[
@@ -141,13 +155,13 @@ export default function InvoicesPage() {
         <>
           {/* Mobile Card List View (< md) */}
           <div className="block space-y-3 md:hidden">
-            {filtered.map((inv) => {
+            {pageItems.map((inv) => {
               const quote = inv.quotationId ? quotations.find((q) => q.id === inv.quotationId) : undefined;
               const linkedQuoteNo = inv.quotationNumber || quote?.quoteNumber;
               const daysLate = inv.status === 'overdue' ? daysBetween(inv.dueDate, today) : 0;
 
               return (
-                <div key={inv.id} className="glass rounded-2xl p-4 shadow-sm">
+                <div key={inv.id} className="glass overflow-hidden rounded-2xl p-3.5 shadow-sm sm:p-4">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
@@ -253,7 +267,7 @@ export default function InvoicesPage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-zinc-800/60">
-                  {filtered.map((inv) => {
+                  {pageItems.map((inv) => {
                     const quote = inv.quotationId ? quotations.find((q) => q.id === inv.quotationId) : undefined;
                     const linkedQuoteNo = inv.quotationNumber || quote?.quoteNumber;
                     const daysLate = inv.status === 'overdue' ? daysBetween(inv.dueDate, today) : 0;
@@ -341,6 +355,14 @@ export default function InvoicesPage() {
               </table>
             </div>
           </Card>
+
+          <Pagination
+            currentPage={currentPage}
+            totalItems={filtered.length}
+            pageSize={PAGE_SIZE}
+            onPageChange={setPage}
+            itemLabel="invoices"
+          />
         </>
       )}
 

@@ -7,6 +7,7 @@ import { InputField } from '../../components/ui/InputField';
 import { Card } from '../../components/ui/Card';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
+import { Pagination } from '../../components/ui/Pagination';
 import { ClientFormModal } from '../../features/customers/ClientFormModal';
 import { useAppData } from '../../hooks/useAppData';
 import { formatCurrency } from '../../utils/formatters';
@@ -20,6 +21,8 @@ const AVATAR_COLOURS = [
   'from-rose-500 to-pink-500',
 ];
 
+const PAGE_SIZE = 9;
+
 function avatarColour(id: string): string {
   const hash = [...id].reduce((sum, ch) => sum + ch.charCodeAt(0), 0);
   return AVATAR_COLOURS[hash % AVATAR_COLOURS.length];
@@ -28,6 +31,7 @@ function avatarColour(id: string): string {
 export default function CustomersPage() {
   const { clients, quotations, addClient, updateClient, deleteClient } = useAppData();
   const [search, setSearch] = useState('');
+  const [page, setPage] = useState(1);
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<Client | null>(null);
   const [deleting, setDeleting] = useState<Client | null>(null);
@@ -54,6 +58,10 @@ export default function CustomersPage() {
       )
       .sort((a, b) => a.companyName.localeCompare(b.companyName));
   }, [clients, search]);
+
+  const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const currentPage = Math.min(page, pageCount);
+  const pageItems = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
 
   const openAdd = () => {
     setEditing(null);
@@ -89,7 +97,10 @@ export default function CustomersPage() {
         icon={<Search size={16} />}
         placeholder="Search by company, contact, email, phone or city…"
         value={search}
-        onChange={(e) => setSearch(e.target.value)}
+        onChange={(e) => {
+          setSearch(e.target.value);
+          setPage(1);
+        }}
         containerClassName="sm:max-w-md"
       />
 
@@ -105,7 +116,13 @@ export default function CustomersPage() {
                   Add Client
                 </Button>
               ) : (
-                <Button variant="outline" onClick={() => setSearch('')}>
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    setSearch('');
+                    setPage(1);
+                  }}
+                >
                   Clear search
                 </Button>
               )
@@ -113,8 +130,9 @@ export default function CustomersPage() {
           />
         </Card>
       ) : (
-        <ul className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
-          {filtered.map((client) => {
+        <>
+          <ul className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+            {pageItems.map((client) => {
             const s = stats.get(client.id) ?? { quotes: 0, approvedValue: 0 };
             return (
               <li key={client.id} className="glass group flex flex-col rounded-3xl p-5 transition hover:-translate-y-0.5 hover:shadow-glass-lg">
@@ -188,6 +206,15 @@ export default function CustomersPage() {
             );
           })}
         </ul>
+
+          <Pagination
+            currentPage={currentPage}
+            totalItems={filtered.length}
+            pageSize={PAGE_SIZE}
+            onPageChange={setPage}
+            itemLabel="clients"
+          />
+        </>
       )}
 
       <ClientFormModal isOpen={modalOpen} onClose={() => setModalOpen(false)} client={editing} onSubmit={handleSubmit} />

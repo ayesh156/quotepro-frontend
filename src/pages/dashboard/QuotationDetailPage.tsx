@@ -112,7 +112,7 @@ export default function QuotationDetailPage() {
   return (
     <div className="mx-auto max-w-5xl space-y-6 print:m-0 print:max-w-none print:space-y-0">
       {/* Action bar (not printed) */}
-      <div className="glass no-print flex flex-col gap-4 rounded-2xl p-4 lg:flex-row lg:items-center lg:justify-between print:hidden">
+      <div className="glass no-print flex flex-col gap-3 rounded-2xl p-3 sm:p-4 lg:flex-row lg:items-center lg:justify-between print:hidden">
         <div className="flex items-center gap-3">
           <Link to="/system/quotations" className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 dark:text-zinc-400 dark:hover:bg-zinc-800" aria-label="Back to quotations">
             <ArrowLeft size={18} />
@@ -178,7 +178,7 @@ export default function QuotationDetailPage() {
         {/* Top brand accent bar */}
         <div className="h-2 bg-gradient-to-r from-[#0F294A] via-[#1E3A8A] to-[#C81E1E]" />
 
-        <div className="p-6 sm:p-10 md:p-12 print:p-0 print:pt-5">
+        <div className="p-3.5 sm:p-10 md:p-12 print:p-0 print:pt-5">
           {/* Executive Header — side-by-side in desktop and A4 print */}
           <header className="flex flex-col justify-between gap-8 border-b-2 border-[#0F294A]/15 pb-7 sm:flex-row sm:items-start print:flex-row print:items-start print:gap-6 print:pb-5">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-start print:flex-row print:items-start print:gap-4">

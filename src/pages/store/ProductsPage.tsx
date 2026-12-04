@@ -1,10 +1,13 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { ArrowUpDown, Filter, Search, Shield, Tag, X } from 'lucide-react';
 import { apiFetch } from '../../lib/api';
 import type { Product, StoreFilters } from '../../types/product';
 import { ProductCard } from '../../components/store/ProductCard';
+import { Pagination } from '../../components/ui/Pagination';
 import { SearchableSelect, type SearchableSelectOption } from '../../components/ui/SearchableSelect';
+
+const PAGE_SIZE = 12;
 
 const SORT_OPTIONS: SearchableSelectOption[] = [
   { value: 'featured', label: 'Featured First' },
@@ -13,25 +16,56 @@ const SORT_OPTIONS: SearchableSelectOption[] = [
   { value: 'newest', label: 'Newest Arrivals' },
 ];
 
+interface PaginatedProductsResponse {
+  data: Product[];
+  pagination: {
+    total: number;
+    page: number;
+    limit: number;
+    totalPages: number;
+  };
+}
+
+function parsePageParam(raw: string | null): number {
+  const n = Number(raw);
+  return Number.isInteger(n) && n >= 1 ? n : 1;
+}
+
 export default function ProductsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
+  const catalogRef = useRef<HTMLDivElement>(null);
 
   const [search, setSearch] = useState(searchParams.get('search') ?? '');
   const [category, setCategory] = useState(searchParams.get('category') ?? 'all');
   const [brand, setBrand] = useState(searchParams.get('brand') ?? 'all');
   const [sort, setSort] = useState(searchParams.get('sort') ?? 'featured');
+  const [page, setPage] = useState(() => parsePageParam(searchParams.get('page')));
 
   const [products, setProducts] = useState<Product[]>([]);
+  const [totalItems, setTotalItems] = useState(0);
   const [filters, setFilters] = useState<StoreFilters>({ categories: [], brands: [] });
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const paramCat = searchParams.get('category');
-    if (paramCat && paramCat !== category) {
-      setCategory(paramCat);
-    }
+    const paramCat = searchParams.get('category') ?? 'all';
+    const paramPage = parsePageParam(searchParams.get('page'));
+    if (paramCat !== category) setCategory(paramCat);
+    if (paramPage !== page) setPage(paramPage);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams]);
+
+  const updatePageParam = (nextPage: number) => {
+    setPage(nextPage);
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        if (nextPage <= 1) next.delete('page');
+        else next.set('page', String(nextPage));
+        return next;
+      },
+      { replace: false },
+    );
+  };
 
   useEffect(() => {
     apiFetch<StoreFilters>('/store/filters')
@@ -48,13 +82,25 @@ export default function ProductsPage() {
     if (category && category !== 'all') qs.set('category', category);
     if (brand && brand !== 'all') qs.set('brand', brand);
     if (sort) qs.set('sort', sort);
+    qs.set('page', String(page));
+    qs.set('limit', String(PAGE_SIZE));
 
-    apiFetch<Product[]>(`/store/products?${qs.toString()}`)
-      .then((data) => {
-        if (active) setProducts(data);
+    apiFetch<PaginatedProductsResponse | Product[]>(`/store/products?${qs.toString()}`)
+      .then((res) => {
+        if (!active) return;
+        if (Array.isArray(res)) {
+          setProducts(res);
+          setTotalItems(res.length);
+        } else {
+          setProducts(res.data);
+          setTotalItems(res.pagination.total);
+        }
       })
       .catch(() => {
-        if (active) setProducts([]);
+        if (active) {
+          setProducts([]);
+          setTotalItems(0);
+        }
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -63,7 +109,7 @@ export default function ProductsPage() {
     return () => {
       active = false;
     };
-  }, [search, category, brand, sort]);
+  }, [search, category, brand, sort, page]);
 
   const categoryOptions: SearchableSelectOption[] = useMemo(
     () => [
@@ -88,11 +134,12 @@ export default function ProductsPage() {
     setCategory('all');
     setBrand('all');
     setSort('featured');
+    setPage(1);
     setSearchParams({});
   };
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-7xl px-2.5 py-8 sm:px-6 sm:py-10 lg:px-8">
       {/* Header */}
       <div className="mb-8">
         <p className="text-xs font-bold uppercase tracking-wider text-accent-400">
@@ -107,7 +154,7 @@ export default function ProductsPage() {
       </div>
 
       {/* Filter Bar */}
-      <div className="glass-strong mb-8 rounded-3xl p-4 sm:p-5">
+      <div ref={catalogRef} className="glass-strong mb-8 scroll-mt-20 rounded-3xl p-4 sm:p-5">
         <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2 lg:grid-cols-4">
           <div className="relative">
             <Search
@@ -118,7 +165,10 @@ export default function ProductsPage() {
             <input
               type="text"
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                if (page !== 1) updatePageParam(1);
+              }}
               placeholder="Search camera, SKU, resolution…"
               aria-label="Search products"
               className="w-full rounded-xl border border-slate-200/90 bg-white/90 py-2.5 pl-10 pr-9 text-sm text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-brand-600 focus:ring-2 focus:ring-brand-500/30 dark:border-zinc-700 dark:bg-zinc-900/90 dark:text-zinc-100"
@@ -126,7 +176,10 @@ export default function ProductsPage() {
             {search && (
               <button
                 type="button"
-                onClick={() => setSearch('')}
+                onClick={() => {
+                  setSearch('');
+                  if (page !== 1) updatePageParam(1);
+                }}
                 aria-label="Clear search"
                 className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-lg p-1 text-slate-400 hover:text-slate-700 dark:hover:text-zinc-200"
               >
@@ -137,7 +190,18 @@ export default function ProductsPage() {
 
           <SearchableSelect
             value={category}
-            onChange={(val) => setCategory(val || 'all')}
+            onChange={(val) => {
+              const nextCat = val || 'all';
+              setCategory(nextCat);
+              setPage(1);
+              setSearchParams((prev) => {
+                const next = new URLSearchParams(prev);
+                if (nextCat === 'all') next.delete('category');
+                else next.set('category', nextCat);
+                next.delete('page');
+                return next;
+              });
+            }}
             options={categoryOptions}
             placeholder="All Categories"
             searchPlaceholder="Filter categories…"
@@ -147,7 +211,10 @@ export default function ProductsPage() {
 
           <SearchableSelect
             value={brand}
-            onChange={(val) => setBrand(val || 'all')}
+            onChange={(val) => {
+              setBrand(val || 'all');
+              if (page !== 1) updatePageParam(1);
+            }}
             options={brandOptions}
             placeholder="All Brands"
             searchPlaceholder="Filter brands…"
@@ -157,7 +224,10 @@ export default function ProductsPage() {
 
           <SearchableSelect
             value={sort}
-            onChange={(val) => setSort(val || 'featured')}
+            onChange={(val) => {
+              setSort(val || 'featured');
+              if (page !== 1) updatePageParam(1);
+            }}
             options={SORT_OPTIONS}
             placeholder="Sort By"
             searchPlaceholder="Search sort order…"
@@ -168,8 +238,8 @@ export default function ProductsPage() {
 
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-zinc-400">
           <span>
-            Showing <strong className="text-slate-900 dark:text-white">{products.length}</strong>{' '}
-            {products.length === 1 ? 'product' : 'products'}
+            Showing <strong className="text-slate-900 dark:text-white">{totalItems}</strong>{' '}
+            {totalItems === 1 ? 'product' : 'products'}
           </span>
           {hasActiveFilters && (
             <button
@@ -185,8 +255,8 @@ export default function ProductsPage() {
 
       {/* Product Grid */}
       {loading ? (
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {[1, 2, 3, 4, 5, 6].map((n) => (
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
             <div key={n} className="glass h-96 animate-pulse rounded-3xl" />
           ))}
         </div>
@@ -208,10 +278,21 @@ export default function ProductsPage() {
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {products.map((product) => (
-            <ProductCard key={product.id} product={product} />
-          ))}
+        <div className="space-y-8">
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {products.map((product) => (
+              <ProductCard key={product.id} product={product} />
+            ))}
+          </div>
+
+          <Pagination
+            currentPage={page}
+            totalItems={totalItems}
+            pageSize={PAGE_SIZE}
+            onPageChange={updatePageParam}
+            itemLabel="products"
+            scrollTargetRef={catalogRef}
+          />
         </div>
       )}
     </div>
