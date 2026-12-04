@@ -1,24 +1,48 @@
+import { lazy, Suspense } from 'react';
 import { Route, Routes, useParams } from 'react-router-dom';
-import StoreLayout from '../layouts/StoreLayout';
-import HomePage from '../pages/store/HomePage';
-import ProductsPage from '../pages/store/ProductsPage';
-import ProductDetailPage from '../pages/store/ProductDetailPage';
-import AboutPage from '../pages/store/AboutPage';
-import ContactPage from '../pages/store/ContactPage';
-import DashboardLayout from '../layouts/DashboardLayout';
-import DashboardPage from '../pages/dashboard/DashboardPage';
-import QuotationsPage from '../pages/dashboard/QuotationsPage';
-import CreateQuotationPage from '../pages/dashboard/CreateQuotationPage';
-import QuotationDetailPage from '../pages/dashboard/QuotationDetailPage';
-import CustomersPage from '../pages/dashboard/CustomersPage';
-import InvoicesPage from '../pages/dashboard/InvoicesPage';
-import CreateInvoicePage from '../pages/dashboard/CreateInvoicePage';
-import InvoiceDetailPage from '../pages/dashboard/InvoiceDetailPage';
-import ProductsManagementPage from '../pages/dashboard/ProductsManagementPage';
-import SettingsPage from '../pages/dashboard/SettingsPage';
-import NotFoundPage from '../pages/NotFoundPage';
-import LoginPage from '../pages/auth/LoginPage';
 import { ProtectedRoute } from './ProtectedRoute';
+
+const StoreLayout = lazy(() => import('../layouts/StoreLayout'));
+const DashboardLayout = lazy(() => import('../layouts/DashboardLayout'));
+
+// Public Storefront Pages
+const HomePage = lazy(() => import('../pages/store/HomePage'));
+const ProductsPage = lazy(() => import('../pages/store/ProductsPage'));
+const ProductDetailPage = lazy(() => import('../pages/store/ProductDetailPage'));
+const AboutPage = lazy(() => import('../pages/store/AboutPage'));
+const ContactPage = lazy(() => import('../pages/store/ContactPage'));
+
+// Admin Auth & /system Management Pages
+const LoginPage = lazy(() => import('../pages/auth/LoginPage'));
+const DashboardPage = lazy(() => import('../pages/dashboard/DashboardPage'));
+const QuotationsPage = lazy(() => import('../pages/dashboard/QuotationsPage'));
+const CreateQuotationPage = lazy(() => import('../pages/dashboard/CreateQuotationPage'));
+const QuotationDetailPage = lazy(() => import('../pages/dashboard/QuotationDetailPage'));
+const CustomersPage = lazy(() => import('../pages/dashboard/CustomersPage'));
+const InvoicesPage = lazy(() => import('../pages/dashboard/InvoicesPage'));
+const CreateInvoicePage = lazy(() => import('../pages/dashboard/CreateInvoicePage'));
+const InvoiceDetailPage = lazy(() => import('../pages/dashboard/InvoiceDetailPage'));
+const ProductsManagementPage = lazy(() => import('../pages/dashboard/ProductsManagementPage'));
+const SettingsPage = lazy(() => import('../pages/dashboard/SettingsPage'));
+const NotFoundPage = lazy(() => import('../pages/NotFoundPage'));
+
+function PageLoader() {
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className="flex min-h-[60vh] flex-col items-center justify-center gap-3 bg-slate-50 px-4 text-slate-600 dark:bg-[#090d16] dark:text-zinc-300"
+    >
+      <span
+        aria-hidden
+        className="h-9 w-9 animate-spin rounded-full border-[3px] border-slate-200 border-t-[#0F294A] dark:border-white/15 dark:border-t-accent-500"
+      />
+      <span className="text-xs font-semibold tracking-wide text-slate-500 dark:text-zinc-400">
+        Loading…
+      </span>
+    </div>
+  );
+}
 
 /**
  * Dual-surface routing:
@@ -27,53 +51,55 @@ import { ProtectedRoute } from './ProtectedRoute';
  */
 export default function AppRoutes() {
   return (
-    <Routes>
-      {/* Public E-Commerce Storefront */}
-      <Route element={<StoreLayout />}>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/products" element={<ProductsPage />} />
-        <Route path="/products/:slugOrId" element={<ProductDetailPage />} />
-        <Route path="/about" element={<AboutPage />} />
-        <Route path="/contact" element={<ContactPage />} />
-      </Route>
-
-      {/* Admin Login */}
-      <Route path="/system/login" element={<LoginPage />} />
-
-      {/* Protected Management System under /system */}
-      <Route
-        path="/system"
-        element={
-          <ProtectedRoute>
-            <DashboardLayout />
-          </ProtectedRoute>
-        }
-      >
-        <Route index element={<DashboardPage />} />
-        <Route path="dashboard" element={<DashboardPage />} />
-
-        <Route path="quotations">
-          <Route index element={<QuotationsPage />} />
-          <Route path="new" element={<CreateQuotationPage />} />
-          <Route path=":id" element={<QuotationDetailPage />} />
-          <Route path=":id/edit" element={<EditQuotationRoute />} />
+    <Suspense fallback={<PageLoader />}>
+      <Routes>
+        {/* Public E-Commerce Storefront */}
+        <Route element={<StoreLayout />}>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/products" element={<ProductsPage />} />
+          <Route path="/products/:slugOrId" element={<ProductDetailPage />} />
+          <Route path="/about" element={<AboutPage />} />
+          <Route path="/contact" element={<ContactPage />} />
         </Route>
 
-        <Route path="invoices">
-          <Route index element={<InvoicesPage />} />
-          <Route path="new" element={<CreateInvoicePage />} />
-          <Route path=":id" element={<InvoiceDetailPage />} />
-          <Route path=":id/edit" element={<EditInvoiceRoute />} />
+        {/* Admin Login */}
+        <Route path="/system/login" element={<LoginPage />} />
+
+        {/* Protected Management System under /system */}
+        <Route
+          path="/system"
+          element={
+            <ProtectedRoute>
+              <DashboardLayout />
+            </ProtectedRoute>
+          }
+        >
+          <Route index element={<DashboardPage />} />
+          <Route path="dashboard" element={<DashboardPage />} />
+
+          <Route path="quotations">
+            <Route index element={<QuotationsPage />} />
+            <Route path="new" element={<CreateQuotationPage />} />
+            <Route path=":id" element={<QuotationDetailPage />} />
+            <Route path=":id/edit" element={<EditQuotationRoute />} />
+          </Route>
+
+          <Route path="invoices">
+            <Route index element={<InvoicesPage />} />
+            <Route path="new" element={<CreateInvoicePage />} />
+            <Route path=":id" element={<InvoiceDetailPage />} />
+            <Route path=":id/edit" element={<EditInvoiceRoute />} />
+          </Route>
+
+          <Route path="customers" element={<CustomersPage />} />
+          <Route path="products" element={<ProductsManagementPage />} />
+          <Route path="settings" element={<SettingsPage />} />
+          <Route path="*" element={<NotFoundPage />} />
         </Route>
 
-        <Route path="customers" element={<CustomersPage />} />
-        <Route path="products" element={<ProductsManagementPage />} />
-        <Route path="settings" element={<SettingsPage />} />
         <Route path="*" element={<NotFoundPage />} />
-      </Route>
-
-      <Route path="*" element={<NotFoundPage />} />
-    </Routes>
+      </Routes>
+    </Suspense>
   );
 }
 
