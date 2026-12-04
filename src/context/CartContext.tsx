@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from 'react';
 import type { CartItem, Product } from '../types/product';
+import { BRAND } from '../config/brand';
 
 const CART_STORAGE_KEY = 'lc_security_cart_v1';
 
@@ -71,7 +72,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
           sku: product.sku,
           brand: product.brand,
           price: product.price,
-          imageUrl: product.imageUrl || '/logo.jpg',
+          imageUrl: product.imageUrl || BRAND.logoUrl,
           warranty: product.warranty,
           quantity: safeQty,
         },

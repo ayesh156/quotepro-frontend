@@ -11,6 +11,7 @@ import {
   Tag,
 } from 'lucide-react';
 import { apiFetch } from '../../lib/api';
+import { BRAND } from '../../config/brand';
 import type { Product } from '../../types/product';
 import { ProductCard } from '../../components/store/ProductCard';
 import { useCart } from '../../context/CartContext';
@@ -120,7 +121,7 @@ export default function ProductDetailPage() {
           {/* Product Visual */}
           <div className="relative flex aspect-square items-center justify-center overflow-hidden rounded-2xl bg-slate-100/90 p-6 dark:bg-slate-900/90">
             <img
-              src={product.imageUrl || '/logo.jpg'}
+              src={product.imageUrl || BRAND.logoUrl}
               alt={product.name}
               className="max-h-full max-w-full object-contain"
             />

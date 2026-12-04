@@ -1,4 +1,7 @@
 import type { AppSettings } from '../types/settings';
+import { BRAND } from './brand';
+
+export { BRAND, IS_DEMO_MODE, resolveAssetUrl } from './brand';
 
 /** localStorage keys. `theme` must match the inline script in index.html. */
 export const STORAGE_KEYS = {
@@ -21,21 +24,6 @@ export const DEFAULT_ADMIN = {
   password: 'Admin@123',
 } as const;
 
-/** Official brand constants for LC Security - CCTV & Solutions. */
-export const BRAND = {
-  name: 'LC Security - CCTV & Solutions',
-  headerTitle: 'LC SECURITY - CCTV & SOLUTIONS',
-  logo: '/logo.jpg',
-  favicon: '/favicon.ico',
-  bgImage: '/bg-image.jpg',
-  address: 'Seenipella, Mulatiyana, Sri Lanka, 81071',
-  phone: '+94 71 250 0068',
-  secondaryPhone: '+94 71 240 5168',
-  combinedPhone: '+94 71 250 0068 / +94 71 240 5168',
-  email: 'chathurangalasantha819@gmail.com',
-  businessHours: 'Always open',
-} as const;
-
 /** Sri Lankan tax rates in percent. Update here if the law changes. */
 export const TAX_RATES = {
   vat: 18,
@@ -45,12 +33,13 @@ export const TAX_RATES = {
 export const DEFAULT_SETTINGS: AppSettings = {
   company: {
     name: BRAND.name,
-    logo: BRAND.logo,
+    logo: BRAND.logoUrl,
     address: BRAND.address,
     phone: BRAND.phone,
     secondaryPhone: BRAND.secondaryPhone,
+    whatsappNumber: BRAND.whatsappNumber,
     email: BRAND.email,
-    website: '',
+    website: BRAND.website,
     tin: '',
     vatRegNo: '',
     businessHours: BRAND.businessHours,

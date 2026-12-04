@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { MessageCircle, Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
 import { formatLKR } from '../../utils/formatters';
+import { BRAND } from '../../config/brand';
 
 export function CartDrawer() {
   const {
@@ -84,7 +85,7 @@ export function CartDrawer() {
                   className="flex gap-3.5 rounded-2xl border border-slate-200/80 bg-white/70 p-3.5 dark:border-white/10 dark:bg-white/5"
                 >
                   <img
-                    src={item.imageUrl || '/logo.jpg'}
+                    src={item.imageUrl || BRAND.logoUrl}
                     alt={item.name}
                     className="h-20 w-20 shrink-0 rounded-xl bg-white object-contain p-1.5 ring-1 ring-slate-200/70 dark:bg-slate-900 dark:ring-white/10"
                   />

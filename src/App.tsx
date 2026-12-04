@@ -5,6 +5,7 @@ import { AuthProvider } from './context/AuthContext';
 import { DataProvider } from './context/DataContext';
 import { CartProvider } from './context/CartContext';
 import AppRoutes from './routes/AppRoutes';
+import { DemoBanner } from './components/DemoBanner';
 
 export default function App() {
   return (
@@ -14,7 +15,15 @@ export default function App() {
           <DataProvider>
             <CartProvider>
               {/* Opt in to v7 behaviour now so upgrading later is painless (and the console stays quiet). */}
-              <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+              <BrowserRouter
+                basename={
+                  import.meta.env.VITE_DEMO_MODE === 'true'
+                    ? (import.meta.env.VITE_DEMO_SUBPATH || '/demo/quote-pro').replace(/\/$/, '')
+                    : undefined
+                }
+                future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
+              >
+                <DemoBanner />
                 <AppRoutes />
               </BrowserRouter>
             </CartProvider>

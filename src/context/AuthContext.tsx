@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { AuthContext, type AdminUser, type AuthContextValue, type LoginResult } from './auth-context';
-import { DEFAULT_ADMIN, STORAGE_KEYS } from '../config/constants';
+import { DEFAULT_ADMIN, IS_DEMO_MODE, STORAGE_KEYS } from '../config/constants';
 import { apiFetch, ApiError, getAuthToken, setAuthToken } from '../lib/api';
+import { getDemoRole } from '../demo/mockApi';
 import { readStorage, writeStorage } from '../lib/storage';
 import { sha256Hex } from '../lib/hash';
 import { createId } from '../lib/id';
@@ -67,13 +68,41 @@ interface ApiUser {
   mustChangePassword: boolean;
 }
 
+function readInitialDemoSession(): Session | null {
+  if (!IS_DEMO_MODE) return readSession();
+  if (!getAuthToken()) {
+    setAuthToken('demo-jwt-token', true);
+  }
+  const role = getDemoRole();
+  return {
+    email: DEFAULT_ADMIN.email,
+    name: role === 'admin' ? 'Demo Admin' : 'Demo Staff',
+    loggedInAt: new Date().toISOString(),
+  };
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [session, setSession] = useState<Session | null>(readSession);
+  const [session, setSession] = useState<Session | null>(readInitialDemoSession);
   const [usingDefaultPassword, setUsingDefaultPassword] = useState<boolean>(
-    () => readStorage<StoredCredentials | null>(STORAGE_KEYS.credentials, null)?.isDefault ?? false,
+    () => (IS_DEMO_MODE ? false : readStorage<StoredCredentials | null>(STORAGE_KEYS.credentials, null)?.isDefault ?? false),
   );
   const [failedAttempts, setFailedAttempts] = useState(0);
   const [lockedUntil, setLockedUntil] = useState(0);
+
+  // Sync demo role switches from DemoBanner without requiring re-login.
+  useEffect(() => {
+    if (!IS_DEMO_MODE) return;
+    const onRoleChange = () => {
+      const role = getDemoRole();
+      setSession((prev) =>
+        prev
+          ? { ...prev, name: role === 'admin' ? 'Demo Admin' : 'Demo Staff' }
+          : readInitialDemoSession(),
+      );
+    };
+    window.addEventListener('quotepro:demo-role-changed', onRoleChange);
+    return () => window.removeEventListener('quotepro:demo-role-changed', onRoleChange);
+  }, []);
 
   // Verify existing JWT session on mount.
   useEffect(() => {

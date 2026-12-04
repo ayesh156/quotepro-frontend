@@ -14,7 +14,7 @@ export default function LoginPage() {
   const { settings } = useSettings();
   const company = settings.company;
   const companyName = company.name || BRAND.name;
-  const companyLogo = company.logo || BRAND.logo;
+  const companyLogo = company.logo || BRAND.logoUrl;
   const companyAddress = company.address || BRAND.address;
   const companyPhones = [company.phone || BRAND.phone, company.secondaryPhone || BRAND.secondaryPhone]
     .filter((p) => Boolean(p && p.trim()))
@@ -55,7 +55,7 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="bg-blobs flex min-h-screen">
+    <div className="bg-blobs flex min-h-screen pt-[var(--demo-banner-height,0px)]">
       {/* Brand panel (desktop) */}
       <aside className="relative hidden w-[44%] max-w-xl overflow-hidden bg-gradient-to-br from-brand-700 via-brand-600 to-accent-700 p-12 text-white lg:flex lg:flex-col lg:justify-between">
         <div className="absolute -right-24 -top-24 h-96 w-96 rounded-full bg-white/10 blur-3xl" aria-hidden />

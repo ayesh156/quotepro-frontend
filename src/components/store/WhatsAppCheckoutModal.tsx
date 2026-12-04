@@ -9,6 +9,7 @@ import { useCart } from '../../context/CartContext';
 import { useSettings } from '../../hooks/useSettings';
 import { formatLKR } from '../../utils/formatters';
 import { buildWhatsAppLink, formatCartOrderMessage } from '../../utils/whatsapp';
+import { BRAND } from '../../config/brand';
 import { cn } from '../../lib/cn';
 
 const CITY_OPTIONS: SearchableSelectOption[] = [
@@ -78,7 +79,7 @@ export function WhatsAppCheckoutModal() {
       isOpen={isCheckoutOpen}
       onClose={closeCheckout}
       title="WhatsApp Order Checkout"
-      description="Review your order and send it directly to LC Security - CCTV & Solutions on WhatsApp."
+      description={`Review your order and send it directly to ${settings.company.name || BRAND.name} on WhatsApp.`}
       size="lg"
     >
       <form onSubmit={handleSubmit} className="space-y-5">

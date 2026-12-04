@@ -241,7 +241,7 @@ export default function AboutPage() {
         <div className="mb-6 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="text-xs font-bold uppercase tracking-wider text-accent-600 dark:text-accent-400">
-              Why Choose LC Security
+              Why Choose {companyName}
             </p>
             <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
               Built on Trust, Quality &amp; Local Accountability

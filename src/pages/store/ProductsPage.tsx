@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { ArrowUpDown, Filter, Search, Shield, Tag, X } from 'lucide-react';
 import { apiFetch } from '../../lib/api';
+import { BRAND } from '../../config/brand';
 import type { Product, StoreFilters } from '../../types/product';
 import { ProductCard } from '../../components/store/ProductCard';
 import { Pagination } from '../../components/ui/Pagination';
@@ -143,7 +144,7 @@ export default function ProductsPage() {
       {/* Header */}
       <div className="mb-8">
         <p className="text-xs font-bold uppercase tracking-wider text-accent-400">
-          LC Security Catalog
+          {BRAND.shortName} Catalog
         </p>
         <h1 className="mt-1 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
           CCTV Cameras &amp; Security Equipment

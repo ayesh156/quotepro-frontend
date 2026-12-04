@@ -20,6 +20,7 @@ import type { Product } from '../../types/product';
 import { ProductCard } from '../../components/store/ProductCard';
 import { useSettings } from '../../hooks/useSettings';
 import { buildWhatsAppLink } from '../../utils/whatsapp';
+import { BRAND } from '../../config/brand';
 
 const CATEGORIES = [
   {
@@ -86,10 +87,11 @@ export default function HomePage() {
   const [featured, setFeatured] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
 
+  const companyName = settings.company.name || BRAND.name;
   const ownerPhone = settings.company.whatsappNumber || settings.company.phone;
   const quickQuoteUrl = buildWhatsAppLink(
     ownerPhone,
-    'Hello LC Security - CCTV & Solutions! I would like an instant CCTV quotation / consultation.',
+    `Hello ${companyName}! I would like an instant CCTV quotation / consultation.`,
   );
 
   useEffect(() => {
@@ -115,7 +117,7 @@ export default function HomePage() {
       <section className="relative overflow-hidden border-b border-white/10 bg-[#0F294A]/90 py-16 text-white sm:py-24">
         <div
           className="absolute inset-0 bg-cover bg-center opacity-25"
-          style={{ backgroundImage: "url('/bg-image.jpg')" }}
+          style={{ backgroundImage: `url('${BRAND.bgImageUrl}')` }}
           aria-hidden
         />
         <div
@@ -127,7 +129,7 @@ export default function HomePage() {
           <div className="max-w-3xl">
             <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-wider text-brand-100 backdrop-blur-md">
               <ShieldCheck size={15} className="text-accent-400" aria-hidden />
-              LC Security - CCTV &amp; Solutions
+              {companyName}
             </span>
 
             <h1 className="mt-5 text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-6xl">
@@ -280,7 +282,7 @@ export default function HomePage() {
               End-to-End Service
             </p>
             <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl dark:text-white">
-              Why Choose LC Security?
+              Why Choose {companyName}?
             </h2>
             <p className="mt-2 text-sm text-slate-600 dark:text-zinc-400">
               From choosing the right camera resolution to neat installation and mobile app configuration, we handle everything.

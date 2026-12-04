@@ -1,4 +1,4 @@
-import { STORAGE_KEYS } from '../config/constants';
+import { IS_DEMO_MODE, STORAGE_KEYS } from '../config/constants';
 
 const RAW_BASE = (import.meta.env.VITE_API_URL as string | undefined)?.trim() || 'http://localhost:4000/api';
 export const API_BASE = RAW_BASE.replace(/\/+$/, '');
@@ -44,6 +44,11 @@ async function parseError(res: Response): Promise<ApiError> {
 }
 
 export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
+  if (IS_DEMO_MODE) {
+    const { handleDemoApiRequest } = await import('../demo/mockApi');
+    return handleDemoApiRequest<T>(path, init);
+  }
+
   const token = getAuthToken();
   const headers = new Headers(init.headers);
   if (init.body && !headers.has('Content-Type')) {
@@ -70,8 +75,14 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
 
 /**
  * Fetches a PDF from an authenticated backend endpoint and triggers an immediate browser download.
+ * In Demo Mode, triggers the browser print / Save-as-PDF dialog cleanly instead of hitting a backend.
  */
 export async function downloadPdfFile(endpointPath: string, filename: string): Promise<void> {
+  if (IS_DEMO_MODE) {
+    window.print();
+    return;
+  }
+
   const token = getAuthToken();
   const headers = new Headers();
   if (token) {

@@ -138,7 +138,7 @@ select option {
     position: relative;
     background-image:
       linear-gradient(to bottom, rgb(15 41 74 / 0.42), rgb(15 23 42 / 0.56)),
-      url('/bg-image.jpg');
+      var(--workspace-bg-image, url('/bg-image.jpg'));
     background-size: cover;
     background-position: center;
     background-attachment: fixed;
@@ -147,7 +147,7 @@ select option {
   .dark .workspace-bg {
     background-image:
       linear-gradient(to bottom, rgb(7 15 30 / 0.72), rgb(9 13 22 / 0.84)),
-      url('/bg-image.jpg');
+      var(--workspace-bg-image, url('/bg-image.jpg'));
   }
 
   /* Thin, theme-aware scrollbar */
@@ -189,6 +189,12 @@ select option {
 /* ------------------------------------------------------------------ */
 /* Accessibility & A4 Print Optimization                               */
 /* ------------------------------------------------------------------ */
+@media print {
+  :root {
+    --demo-banner-height: 0px !important;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

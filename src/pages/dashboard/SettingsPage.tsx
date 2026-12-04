@@ -154,7 +154,7 @@ function CompanyTab() {
           </div>
           <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/svg+xml,image/webp" className="sr-only" onChange={handleLogo} aria-label="Upload company logo" />
           <p className={cn('mt-2 text-xs', logoError ? 'text-rose-600 dark:text-rose-400' : 'text-slate-500 dark:text-zinc-400')}>
-            {logoError || 'PNG, JPG, SVG or WebP, up to 500 KB. Defaults to the official LC Security logo.'}
+            {logoError || `PNG, JPG, SVG or WebP, up to 500 KB. Defaults to the official ${BRAND.shortName} logo.`}
           </p>
         </div>
       </div>

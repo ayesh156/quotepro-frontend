@@ -11,6 +11,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { apiFetch } from '../../lib/api';
+import { BRAND } from '../../config/brand';
 import type { Product, ProductInput } from '../../types/product';
 import { formatLKR } from '../../utils/formatters';
 import { PageHeader } from '../../components/ui/PageHeader';
@@ -42,6 +43,7 @@ const BRAND_OPTIONS: SearchableSelectOption[] = [
   { value: 'Dahua', label: 'Dahua' },
   { value: 'Imou', label: 'Imou' },
   { value: 'LC Security', label: 'LC Security' },
+  { value: 'Sentinel Vision', label: 'Sentinel Vision' },
   { value: 'Western Digital', label: 'Western Digital' },
   { value: 'Seagate', label: 'Seagate' },
   { value: 'TP-Link', label: 'TP-Link' },
@@ -64,7 +66,7 @@ const EMPTY_FORM: ProductInput = {
   price: 0,
   comparePrice: null,
   warranty: '1 Year Comprehensive Warranty',
-  imageUrl: '/logo.jpg',
+  imageUrl: BRAND.logoUrl,
   stockQty: 10,
   inStock: true,
   isFeatured: false,
@@ -151,7 +153,7 @@ export default function ProductsManagementPage() {
       price: product.price,
       comparePrice: product.comparePrice,
       warranty: product.warranty,
-      imageUrl: product.imageUrl || '/logo.jpg',
+      imageUrl: product.imageUrl || BRAND.logoUrl,
       stockQty: product.stockQty,
       inStock: product.inStock,
       isFeatured: product.isFeatured,
@@ -336,7 +338,7 @@ export default function ProductsManagementPage() {
               <Card key={p.id} className="space-y-3">
                 <div className="flex items-start gap-3">
                   <img
-                    src={p.imageUrl || '/logo.jpg'}
+                    src={p.imageUrl || BRAND.logoUrl}
                     alt={p.name}
                     className="h-16 w-16 shrink-0 rounded-xl bg-white object-contain p-1 ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-white/10"
                   />
@@ -403,7 +405,7 @@ export default function ProductsManagementPage() {
                       <td className="px-5 py-3.5">
                         <div className="flex items-center gap-3">
                           <img
-                            src={p.imageUrl || '/logo.jpg'}
+                            src={p.imageUrl || BRAND.logoUrl}
                             alt={p.name}
                             className="h-12 w-12 shrink-0 rounded-xl bg-white object-contain p-1 ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-white/10"
                           />
@@ -609,7 +611,7 @@ export default function ProductsManagementPage() {
           <div className="rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4 dark:border-white/10 dark:bg-white/5">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
               <img
-                src={form.imageUrl || '/logo.jpg'}
+                src={form.imageUrl || BRAND.logoUrl}
                 alt="Preview"
                 className="h-16 w-16 shrink-0 rounded-xl bg-white object-contain p-1 ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-white/10"
               />

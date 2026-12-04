@@ -31,14 +31,14 @@ function Brand({ collapsed }: { collapsed: boolean }) {
       aria-label={`${BRAND.name} dashboard`}
     >
       <img
-        src={BRAND.logo}
+        src={BRAND.logoUrl}
         alt={BRAND.name}
         className="h-9 w-9 shrink-0 rounded-lg bg-white object-contain p-0.5 shadow-md ring-1 ring-white/25"
       />
       {!collapsed && (
         <span className="min-w-0 leading-tight">
-          <span className="block truncate text-sm font-bold tracking-wide text-white">LC SECURITY</span>
-          <span className="block truncate text-[11px] font-medium tracking-wider text-accent-300">CCTV &amp; SOLUTIONS</span>
+          <span className="block truncate text-sm font-bold tracking-wide text-white">{BRAND.shortName}</span>
+          <span className="block truncate text-[11px] font-medium tracking-wider text-accent-300">{BRAND.tagline}</span>
         </span>
       )}
     </Link>
@@ -221,11 +221,11 @@ export default function DashboardLayout() {
   const companyName = settings.company.name || BRAND.name;
 
   return (
-    <div className="app-shell flex min-h-screen text-slate-900 dark:text-zinc-100 print:block print:bg-white print:m-0 print:p-0">
+    <div className="app-shell flex min-h-screen pt-[var(--demo-banner-height,0px)] text-slate-900 dark:text-zinc-100 print:block print:bg-white print:m-0 print:p-0">
       {/* Solid Deep Navy desktop sidebar — isolated from workspace background */}
       <aside
         className={cn(
-          'no-print sticky top-0 z-30 hidden h-screen shrink-0 flex-col border-r border-white/10 bg-[#0F294A] text-white shadow-xl transition-[width] duration-300 md:flex print:hidden',
+          'no-print sticky top-[var(--demo-banner-height,0px)] z-30 hidden h-[calc(100vh-var(--demo-banner-height,0px))] shrink-0 flex-col border-r border-white/10 bg-[#0F294A] text-white shadow-xl transition-[width] duration-300 md:flex print:hidden',
           collapsed ? 'w-[76px]' : 'w-64',
         )}
       >
@@ -252,7 +252,7 @@ export default function DashboardLayout() {
 
       {/* Mobile solid Deep Navy drawer */}
       {mobileOpen && (
-        <div className="no-print fixed inset-0 z-50 md:hidden print:hidden" role="dialog" aria-modal="true" aria-label="Navigation">
+        <div className="no-print fixed inset-0 z-50 pt-[var(--demo-banner-height,0px)] md:hidden print:hidden" role="dialog" aria-modal="true" aria-label="Navigation">
           <div className="absolute inset-0 animate-fade-in bg-slate-950/60 backdrop-blur-sm" onClick={() => setMobileOpen(false)} aria-hidden />
           <aside className="relative flex h-full w-72 max-w-[85vw] animate-slide-in-left flex-col bg-[#0F294A] text-white shadow-2xl">
             <div className="flex h-16 shrink-0 items-center justify-between border-b border-white/10 px-5">
@@ -273,7 +273,7 @@ export default function DashboardLayout() {
 
       <div className="flex min-w-0 flex-1 flex-col print:block print:m-0 print:p-0">
         {/* Solid top navigation bar — isolated from workspace background */}
-        <header className="no-print sticky top-0 z-20 flex h-16 shrink-0 items-center justify-between gap-3 border-b border-slate-200 bg-white px-3 shadow-sm sm:px-6 md:px-8 dark:border-white/10 dark:bg-[#0B1E38] print:hidden">
+        <header className="no-print sticky top-[var(--demo-banner-height,0px)] z-20 flex h-16 shrink-0 items-center justify-between gap-3 border-b border-slate-200 bg-white px-3 shadow-sm sm:px-6 md:px-8 dark:border-white/10 dark:bg-[#0B1E38] print:hidden">
           <div className="flex min-w-0 items-center gap-2">
             <button
               type="button"
@@ -316,7 +316,7 @@ export default function DashboardLayout() {
             </Link>
             <ThemeToggle />
             <div className="mx-1 hidden h-6 w-px bg-slate-200 sm:block dark:bg-white/15" aria-hidden />
-            <ProfileMenu companyName={companyName} logo={settings.company.logo ?? BRAND.logo} />
+            <ProfileMenu companyName={companyName} logo={settings.company.logo ?? BRAND.logoUrl} />
           </div>
         </header>
 

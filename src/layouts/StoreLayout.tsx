@@ -39,10 +39,12 @@ export default function StoreLayout() {
 
   const company = settings.company;
   const companyName = company.name || BRAND.name;
-  const companyLogo = company.logo || BRAND.logo;
+  const companyLogo = company.logo || BRAND.logoUrl;
   const companyAddress = company.address || BRAND.address;
   const companyPhone = company.phone || BRAND.phone;
   const companyEmail = company.email || BRAND.email;
+  const brandShortName = BRAND.shortName;
+  const brandTagline = BRAND.tagline;
   const systemHref = isAuthenticated ? '/system/dashboard' : '/system/login';
 
   useEffect(() => {
@@ -65,9 +67,9 @@ export default function StoreLayout() {
   }, [mobileOpen]);
 
   return (
-    <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900 dark:bg-[#090d16] dark:text-zinc-100">
+    <div className="flex min-h-screen flex-col bg-slate-50 pt-[var(--demo-banner-height,0px)] text-slate-900 dark:bg-[#090d16] dark:text-zinc-100">
       {/* Sticky Storefront Navbar */}
-      <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/90 backdrop-blur-xl dark:border-white/10 dark:bg-[#0B1E38]/90">
+      <header className="sticky top-[var(--demo-banner-height,0px)] z-40 border-b border-slate-200/80 bg-white/90 backdrop-blur-xl dark:border-white/10 dark:bg-[#0B1E38]/90">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-3 sm:gap-4 sm:px-6 lg:px-8">
           <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <button
@@ -88,10 +90,10 @@ export default function StoreLayout() {
               />
               <div className="min-w-0 leading-tight">
                 <span className="block truncate text-sm font-extrabold tracking-wide text-[#0F294A] dark:text-white">
-                  LC SECURITY
+                  {brandShortName}
                 </span>
                 <span className="block truncate text-[10px] font-semibold tracking-wider text-accent-600 sm:text-[11px] dark:text-accent-400">
-                  CCTV &amp; SOLUTIONS
+                  {brandTagline}
                 </span>
               </div>
             </Link>
@@ -149,7 +151,7 @@ export default function StoreLayout() {
       {/* Mobile Left Slide-Over Sidebar Drawer (matching /system Deep Navy theme) */}
       <div
         className={cn(
-          'fixed inset-0 z-50 md:hidden',
+          'fixed inset-0 z-50 pt-[var(--demo-banner-height,0px)] md:hidden',
           mobileOpen ? 'pointer-events-auto' : 'pointer-events-none',
         )}
         role="dialog"
@@ -184,9 +186,9 @@ export default function StoreLayout() {
                 className="h-9 w-9 shrink-0 rounded-lg bg-white object-contain p-0.5 shadow-md ring-1 ring-white/25"
               />
               <span className="min-w-0 leading-tight">
-                <span className="block truncate text-sm font-bold tracking-wide text-white">LC SECURITY</span>
+                <span className="block truncate text-sm font-bold tracking-wide text-white">{brandShortName}</span>
                 <span className="block truncate text-[11px] font-medium tracking-wider text-accent-300">
-                  CCTV &amp; SOLUTIONS
+                  {brandTagline}
                 </span>
               </span>
             </Link>
@@ -265,7 +267,7 @@ export default function StoreLayout() {
               />
               <div>
                 <p className="text-sm font-bold tracking-wide text-white">{companyName}</p>
-                <p className="text-xs text-accent-300">Trusted CCTV &amp; Security Specialists</p>
+                <p className="text-xs text-accent-300">{brandTagline}</p>
               </div>
             </div>
             <p className="mt-4 text-sm leading-relaxed text-slate-300/90">

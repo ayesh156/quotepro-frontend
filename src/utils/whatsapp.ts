@@ -1,7 +1,8 @@
 import { formatLKR } from './formatters';
 import type { CartItem } from '../types/product';
+import { BRAND } from '../config/brand';
 
-export const DEFAULT_WHATSAPP_NUMBER = '94712500068';
+export const DEFAULT_WHATSAPP_NUMBER = BRAND.whatsappNumber.replace(/\D/g, '') || '94712500068';
 
 /**
  * Normalizes a Sri Lankan or international phone number for wa.me links.
@@ -42,7 +43,7 @@ export function formatCartOrderMessage(payload: CartOrderPayload): string {
   const grandTotal = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
 
   const lines: string[] = [
-    '*New Order — LC Security - CCTV & Solutions*',
+    `*New Order — ${BRAND.name}*`,
     '',
     '🛒 *Order Items:*',
   ];
@@ -89,7 +90,7 @@ export function formatSingleProductWhatsAppMessage(product: {
   const qty = product.quantity ?? 1;
   const total = product.price * qty;
   return [
-    '*Product Inquiry / Order — LC Security - CCTV & Solutions*',
+    `*Product Inquiry / Order — ${BRAND.name}*`,
     '',
     `📷 *Product:* ${product.name}`,
     ...(product.sku ? [`🔖 *SKU / Model:* ${product.sku}`] : []),

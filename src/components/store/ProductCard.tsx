@@ -3,6 +3,7 @@ import { MessageCircle, ShieldCheck, ShoppingCart, Sparkles } from 'lucide-react
 import type { Product } from '../../types/product';
 import { formatLKR } from '../../utils/formatters';
 import { buildWhatsAppLink, formatSingleProductWhatsAppMessage } from '../../utils/whatsapp';
+import { BRAND } from '../../config/brand';
 import { useCart } from '../../context/CartContext';
 import { useSettings } from '../../hooks/useSettings';
 import { cn } from '../../lib/cn';
@@ -49,7 +50,7 @@ export function ProductCard({ product }: ProductCardProps) {
         className="relative block aspect-[4/3] w-full overflow-hidden bg-slate-100/90 dark:bg-slate-900/80"
       >
         <img
-          src={product.imageUrl || '/logo.jpg'}
+          src={product.imageUrl || BRAND.logoUrl}
           alt={product.name}
           loading="lazy"
           className="h-full w-full object-contain p-4 transition-transform duration-500 group-hover:scale-105"
